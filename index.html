@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bons plans shopping Paris</title>
+<meta name="claude:search" content="Guide interactif des bonnes adresses pour acheter moins cher à Paris et en France : vêtements, chaussures, bébé, jouets, maison, courses, seconde main et outlets. On filtre par catégorie, par profil et par canal en ligne ou en magasin, et on garde ses favoris. Affichage en liste compacte ou en cartes, champ ville pour les adresses. Style épuré noir et blanc avec un accent rouge, façon catalogue de magasin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e10);--bg2:light-dark(#f4f4f2,#18181b);--ink:light-dark(#111111,#f2f2f0);--mute:light-dark(#6b6b6b,#a1a1a6);--line:light-dark(#e4e4e0,#2a2a2e);--acc:light-dark(#e1251b,#ff5a4e);--onacc:#fff}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.02em;line-height:1.05}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:36px 0 8px;border-bottom:1px solid var(--line)}
+.hero h1{font-size:clamp(36px,8vw,64px);font-weight:700;letter-spacing:-.04em}
+.hero h1 span{color:var(--acc)}
+.hero p{margin:12px 0 24px;max-width:56ch;color:var(--mute);font-size:17px}
+.fields{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px}
+#reset{height:52px;padding:0 18px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:500;white-space:nowrap}
+#reset:not(:disabled):hover{border-color:var(--ink)}
+#reset:disabled{opacity:.4;cursor:default}
+@media(max-width:640px){.fields{grid-template-columns:minmax(0,1fr)}#reset{height:44px;justify-self:start}}
+#q,#ville{width:100%;height:52px;border:1px solid var(--line);border-radius:10px;padding:0 16px;font-size:16px;background:var(--bg2)}
+#q:focus,#ville:focus{border-color:var(--ink);outline:none;background:var(--bg)}
+.tabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin-top:22px}
+.tabs::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
+.tabs .chip{flex:none;height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;white-space:nowrap;color:var(--mute);font-weight:500}
+.tabs .chip[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
+.subf{display:flex;flex-wrap:wrap;gap:10px 24px;padding-top:14px;padding-bottom:18px}
+.grp{display:flex;align-items:center;gap:8px;min-width:0}
+.grp>span{font-size:13px;color:var(--mute)}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.row .chip{flex:none;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;white-space:nowrap;font-size:14px;font-weight:500}
+.row .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header class="hero">
+ <div class="wrap">
+  <h1>Acheter malin à Paris<span>.</span></h1>
+  <p>Mon carnet d'adresses pour me repérer dans mes achats : vêtements, chaussures, bébé, cadeaux et maison au meilleur prix, en ligne ou en magasin.</p>
+  <div class="fields">
+   <input id="q" type="search" placeholder="Un produit ou une enseigne : poussette, manteau, lave-linge…" aria-label="Rechercher une enseigne ou un produit">
+   <input id="ville" type="search" placeholder="À proximité de… (ville ou code postal)" aria-label="À proximité de : ville ou code postal" autocomplete="address-level2">
+   <button id="reset" type="button" disabled>Réinitialiser</button>
+  </div>
+  <div class="tabs" id="cats" role="group" aria-label="Catégorie"></div>
+ </div>
+</header>
+<div class="wrap subf">
+ <div class="grp"><span>Pour</span><div class="row" id="pros"></div></div>
+ <div class="grp"><span>Où</span><div class="row" id="cans"></div></div>
+</div>
+
+<style>
+.cal{background:var(--bg2);padding:18px 0}
+.cal .in{display:flex;gap:18px;align-items:center}
+.cal h2{flex:none;font-size:15px;font-weight:600}
+.cal .row{gap:0;scroll-snap-type:x mandatory;scroll-behavior:smooth}
+.carw{position:relative;flex:1;min-width:0}
+.carw::after{content:"";position:absolute;top:0;right:0;bottom:0;width:64px;background:linear-gradient(to right,transparent,var(--bg2));pointer-events:none;transition:opacity .2s}
+.carw.end::after{opacity:0}
+.dt{scroll-snap-align:start}
+.arr{position:absolute;top:50%;transform:translateY(-50%);z-index:1;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);box-shadow:0 2px 6px rgba(0,0,0,.12);cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center}
+#calPrev{left:-6px}#calNext{right:-6px}
+.arr[hidden]{display:none}
+.dt{flex:none;padding:0 18px;border-left:1px solid var(--line);font-size:14px}
+.dt b{display:block;font-weight:600}
+.dt span{color:var(--mute)}
+@media(max-width:640px){.cal .in{display:block}.cal h2{margin-bottom:10px}.dt:first-child{padding-left:0;border:0}}
+</style>
+<section class="cal">
+ <div class="wrap in">
+  <h2>À noter</h2>
+  <div class="carw">
+   <div class="row" id="cal"></div>
+   <button class="arr" id="calPrev" aria-label="Dates précédentes">←</button>
+   <button class="arr" id="calNext" aria-label="Dates suivantes">→</button>
+  </div>
+ </div>
+</section>
+
+<style>
+.keep{padding-top:32px;padding-bottom:4px}
+.keep h2{font-size:clamp(22px,4vw,28px);margin-bottom:4px}
+.keep>p{margin:0 0 16px;color:var(--mute);font-size:15px}
+.kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.k{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
+.k:hover{border-color:var(--ink)}
+.k i{flex:none;font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-size:14px}
+.k b{display:block;font-weight:600}
+.k span{display:block;font-size:14px;color:var(--mute)}
+.tg.k2{background:var(--acc);color:var(--onacc)}
+</style>
+<section class="wrap keep">
+ <h2>À retenir en priorité</h2>
+ <p>Les adresses qui font la plus grosse différence sur le budget. Touche-en une pour l'afficher.</p>
+ <div class="kl" id="keep"></div>
+</section>
+
+<style>
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:28px 0 6px}
+.bar h2{font-size:clamp(22px,4vw,28px)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--bg2)}
+.seg button{height:36px;padding:0 14px;border:0;border-radius:7px;background:transparent;cursor:pointer;font-weight:500;font-size:14px;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+#fav{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:500;font-size:14px}
+#fav[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.note{font-size:13px;color:var(--mute);margin:0 0 14px}.note span{white-space:nowrap}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;padding-bottom:40px}
+#grid.list{display:block;border-top:1px solid var(--ink)}
+.c{border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.c h3{font-size:20px}
+.cat{font-size:13px;color:var(--mute);margin-bottom:4px}
+.st{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:16px;color:var(--mute)}
+.st[aria-pressed=true]{color:var(--acc);border-color:var(--acc)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
+.tg{padding:2px 8px;border-radius:6px;background:var(--bg2);color:var(--mute)}
+.tg.p{background:none;padding-left:0;color:var(--acc);font-weight:600}
+.tg.n{background:var(--ink);color:var(--bg)}
+.d{margin:0}
+.t{margin:0;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:10px}
+.t b{color:var(--ink);font-weight:600}
+.adr{background:var(--bg2);border-radius:8px;padding:10px 12px;font-size:14px}
+.adr b{display:block;font-size:12px;color:var(--mute);font-weight:500}
+.adr a{display:inline-block;margin-top:4px;font-weight:600;color:var(--acc);text-decoration:none}
+.go{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;height:40px;padding:0 14px;border-radius:8px;background:var(--ink);color:var(--bg);text-decoration:none;font-weight:500;font-size:14px}
+.go:hover{background:var(--acc);color:var(--onacc)}
+.go.alt{background:var(--bg);color:var(--ink);border:1px solid var(--ink)}
+.lk{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px}.lk .go{margin:0}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.r h3{font-size:17px;display:inline}
+.r .meta{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.r .meta b{color:var(--acc);font-weight:600}
+.r .d{font-size:14px;color:var(--mute);grid-column:1}
+.r .adr{grid-column:1;padding:8px 10px}
+.r .act{grid-row:1/span 4;grid-column:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;align-items:center;max-width:220px}
+.r .go{margin:0}
+.hit{margin:0;font-size:13px;font-weight:600;color:var(--acc)}
+.r .hit{grid-column:1}
+@media(max-width:600px){.r{grid-template-columns:minmax(0,1fr)}.r .act{grid-row:auto;grid-column:1;justify-content:flex-start;max-width:none;margin-top:4px}}
+#empty{display:none;padding:30px 0;color:var(--mute)}
+</style>
+<main class="wrap">
+ <div class="bar">
+  <h2 id="count">Toutes les adresses</h2>
+  <div class="tools">
+   <div class="seg" role="group" aria-label="Mode de vue"><button id="vList" aria-pressed="true">Liste</button><button id="vCard" aria-pressed="false">Cartes</button></div>
+   <button id="fav" aria-pressed="false">★ Favoris</button>
+  </div>
+ </div>
+ <p class="note"><span>€ très petits prix</span> · <span>€€ prix moyens, à viser en promo</span> · <span>€€€ premium, en outlet ou en soldes</span></p>
+ <div id="grid"></div>
+ <p id="empty">Aucune adresse ne correspond. Retire un filtre ou change ta recherche.</p>
+</main>
+
+<style>
+.tips{border-top:1px solid var(--line);padding:40px 0 44px}
+.tips h2{font-size:clamp(24px,4.5vw,32px);margin-bottom:22px}
+.tl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:28px 24px}
+.tp b{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.tp b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:2px}
+.tp p{margin:0;color:var(--mute);font-size:15px}
+footer{padding:18px 0 32px;font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+<section class="tips">
+ <div class="wrap">
+  <h2>Mes réflexes pour payer moins cher</h2>
+  <div class="tl" id="tips"></div>
+ </div>
+</section>
+<footer><div class="wrap">Les enseignes, adresses et prix changent : vérifie sur le site avant de te déplacer.</div></footer>
+
+<script>
+{
+const CATS=["Tout","Vêtements","Chaussures","Bébé","Jouets & cadeaux","Maison","Courses & hygiène","Seconde main","Outlets & ventes privées","Applis & astuces"];
+const PROS={F:"Femme",H:"Homme",E:"Enfant",B:"Bébé"};
+const CANS={T:"Tout",L:"En ligne",M:"En magasin"};
+const PR=["","€","€€","€€€"];
+const gm=s=>"https://www.google.com/maps/search/"+encodeURIComponent(s);
+// n nom, u lien, c catégorie, p profils, w canal (L/M/LM), $ prix, x niche, d différence, t astuce
+const D=[
+{n:"Kiabi",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise chaussure basket body bébé maillot lingerie déguisement accessoire sac",u:"https://www.kiabi.com",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Femme, homme, enfant et bébé sous un même toit, du XS au XXL, à prix très bas.",t:"Prends la carte fidélité gratuite : bons d'achat réguliers et ventes privées avant les soldes."},
+{n:"Primark",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise lingerie maillot déguisement accessoire sac bijou maquillage plaid serviette linge",u:"https://www.primark.com/fr-fr",c:"Vêtements",p:"FHEB",w:"M",$:1,d:"Les prix les plus bas sur les basiques, pyjamas, collants et déguisements. Uniquement en magasin, pas de vente en ligne en France.",t:"Vas-y en semaine le matin : les grands centres commerciaux d'Île-de-France sont pris d'assaut le week-end."},
+{n:"Lidl (textile)",k:"vêtement pyjama sous-vêtement chaussette thermique sport legging body bébé chaussure linge plaid",u:"https://www.lidl.fr",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Arrivages textile chaque semaine (bébé, sport, thermique, pyjamas) à prix plancher. Qualité correcte pour le prix.",t:"Consulte le catalogue dans l'appli le dimanche : les bonnes pièces partent dès le lundi ou le jeudi matin."},
+{n:"Zeeman",k:"chaussette sous-vêtement culotte body bébé pyjama t-shirt linge serviette drap plaid",u:"https://www.zeeman.com/fr",c:"Vêtements",p:"FHEB",w:"LM",$:1,x:1,d:"Discounter néerlandais : chaussettes, sous-vêtements, bodies et linge de maison parmi les moins chers du marché.",t:"Idéal pour les lots de chaussettes et culottes enfants qu'on renouvelle sans arrêt."},
+{n:"Gémo",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise chaussure basket botte sandale",u:"https://www.gemo.fr",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Vêtements et chaussures à petits prix, souvent en périphérie. Plus de choix en chaussures enfant que Kiabi.",t:"Les promos « 2e article » valent le coup pour refaire le plein de basiques."},
+{n:"La Halle",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise chaussure basket botte sandale escarpin",u:"https://www.lahalle.com",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Mode et chaussures à petits prix. Depuis septembre 2026, la marque Naf Naf femme y est vendue.",t:"Bon plan pour renouveler chaussures et basiques en un seul passage."},
+{n:"Decathlon",k:"sport vêtement legging basket chaussure running randonnée ski combinaison polaire doudoune maillot vélo trottinette sac à dos gourde tente",u:"https://www.decathlon.fr",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Sport, mais aussi les vêtements enfants les plus solides : combinaisons de ski, polaires, gourdes, vélos.",t:"Regarde le rayon « Seconde vie » (occasion révisée) et les offres location pour le ski."},
+{n:"Uniqlo",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise heattech polaire basique",u:"https://www.uniqlo.com/fr/fr",c:"Vêtements",p:"FHE",w:"LM",$:2,d:"Basiques de qualité qui durent et se transmettent d'un enfant à l'autre. Sous-couches chaudes Heattech pour l'hiver.",t:"Les « prix spéciaux » changent chaque vendredi : vise ces jours-là."},
+{n:"H&M",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise maillot lingerie accessoire déco linge",u:"https://www2.hm.com/fr_fr",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Tendance à petit prix, gros rayon enfant. Moins durable que Uniqlo.",t:"Dépose un sac de vieux vêtements en caisse : tu reçois un bon de réduction."},
+{n:"C&A",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise grande taille",u:"https://www.c-and-a.com/fr/fr/shop",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Tous les âges, bonnes grandes tailles femme et homme, promos fréquentes.",t:"Les packs de t-shirts et bodies sont très rentables."},
+{n:"Orchestra",k:"vêtement enfant bébé body pyjama poussette siège auto lit chaise haute puériculture biberon",u:"https://www.orchestra.fr",c:"Bébé",p:"EB",w:"LM",$:2,d:"Vêtements enfants et puériculture réunis. La carte Club donne accès à des prix membres bien plus bas.",t:"La carte Club est payante : calcule si elle est rentable avant ton premier gros achat."},
+{n:"Tape à l'œil",k:"vêtement enfant bébé pyjama manteau robe",u:"https://www.tape-a-loeil.com",c:"Vêtements",p:"EB",w:"LM",$:2,d:"Mode enfant colorée, entre Kiabi et Okaïdi en prix. Beaucoup de promotions.",t:"Attends les -30/-40 % qui reviennent presque chaque mois."},
+{n:"Okaïdi · Obaïbi",k:"vêtement enfant bébé pyjama manteau",u:"https://www.okaidi.fr",c:"Vêtements",p:"EB",w:"LM",$:2,d:"Qualité enfant reconnue, coupes pratiques. Plus cher, à acheter en soldes.",t:"Leur programme de reprise des vêtements usés donne des bons d'achat."},
+{n:"Du Pareil au Même",k:"vêtement enfant bébé pyjama manteau",u:"https://www.dpam.com",c:"Vêtements",p:"EB",w:"LM",$:2,d:"Enfant 0-14 ans, tissus doux et imprimés gais. Prix moyens, très souvent remisés.",t:"Inscris-toi à la newsletter : codes promo réguliers."},
+{n:"Vertbaudet",k:"vêtement enfant bébé grossesse maternité pyjama lit chambre poussette décoration enfant",u:"https://www.vertbaudet.fr",c:"Bébé",p:"FEB",w:"LM",$:2,d:"Spécialiste en ligne de l'enfant, de la future maman et de la chambre. Très large choix, livraison à domicile.",t:"Les lots (pyjamas, bodies) et le déstockage sont les meilleures affaires."},
+{n:"Chaussea",k:"chaussure basket botte sandale escarpin chausson",u:"https://www.chaussea.com",c:"Chaussures",p:"FHEB",w:"LM",$:1,d:"Le chausseur discount de référence, magasins en périphérie.",t:"La « 2e paire » est souvent très remisée : groupe tes achats."},
+{n:"Besson Chaussures",k:"chaussure basket botte sandale escarpin marque",u:"https://www.besson-chaussures.com",c:"Chaussures",p:"FHE",w:"LM",$:2,d:"Grandes surfaces avec beaucoup de marques connues à prix raisonnables.",t:"Bon pour les baskets de marque des ados sans payer le prix boutique."},
+{n:"Spartoo",k:"chaussure basket botte sandale sac marque",u:"https://www.spartoo.com",c:"Chaussures",p:"FHEB",w:"L",$:2,d:"Énorme choix de marques en ligne, avec des ventes flash régulières.",t:"Filtre par pointure et « promotions » pour trier vite."},
+{n:"Zalando Lounge",k:"vêtement chaussure basket sac marque accessoire",u:"https://www.zalando-lounge.fr",c:"Outlets & ventes privées",p:"FHEB",w:"L",$:2,d:"Ventes privées de marques mode et chaussures jusqu'à -75 %, ouvertes quelques jours.",t:"Livraison plus lente qu'un achat normal : anticipe les changements de saison."},
+{n:"Aubert",k:"poussette siège auto lit bébé chaise haute biberon puériculture porte-bébé tire-lait",u:"https://www.aubert.com",c:"Bébé",p:"B",w:"LM",$:2,d:"N°1 de la puériculture en France : poussettes, sièges auto, lits. Gamme spéciale pour les tout petits et prématurés.",t:"Siège auto et poussette : essaie en magasin, compare le prix en ligne."},
+{n:"Bébé 9",k:"poussette siège auto lit bébé chaise haute biberon puériculture",u:"https://www.bebe9.com",c:"Bébé",p:"B",w:"LM",$:2,d:"N°2 de la puériculture, magasins indépendants avec des conseils personnalisés.",t:"Demande s'il existe des modèles d'exposition vendus moins cher."},
+{n:"IKEA (enfants)",k:"meuble lit chaise haute rangement étagère commode bureau canapé matelas cuisine vaisselle déco lampe",u:"https://www.ikea.com/fr/fr",c:"Bébé",p:"EB",w:"LM",$:1,d:"Lit bébé, chaise haute, rangements et meubles enfants à petits prix.",t:"Le coin « Bonnes affaires » en sortie de magasin vend meubles d'expo et retours à prix cassés."},
+{n:"Beebs",k:"vêtement enfant bébé jouet poussette puériculture occasion",u:"https://www.beebs.app",c:"Seconde main",p:"FEB",w:"L",$:1,x:1,d:"Appli de seconde main 100 % enfant, bébé et maternité. Plus ciblée que Vinted.",t:"Pratique pour offrir un cadeau de naissance ou d'anniversaire à petit prix."},
+{n:"Vinted",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise chaussure sac accessoire jouet livre déco occasion",u:"https://www.vinted.fr",c:"Seconde main",p:"FHEB",w:"L",$:1,d:"La plus grande plateforme de seconde main en France. Lots enfants à quelques euros.",t:"Active les alertes sur ta taille et tes marques préférées."},
+{n:"Leboncoin",k:"meuble poussette vélo électroménager lave-linge réfrigérateur téléphone voiture canapé lit occasion",u:"https://www.leboncoin.fr",c:"Seconde main",p:"FHEB",w:"L",$:1,d:"Petites annonces de tout : poussettes, lits, meubles, vélos. Remise en main propre près de chez toi.",t:"Sécurité : paye via le service intégré ou en main propre, jamais par virement à un inconnu."},
+{n:"Label Emmaüs",k:"vêtement livre meuble déco vaisselle occasion",u:"https://www.label-emmaus.co",c:"Seconde main",p:"FHEB",w:"L",$:1,x:1,d:"Boutique en ligne solidaire d'Emmaüs : vêtements, livres, objets, meubles. Tes achats financent l'insertion.",t:"Combine avec les magasins Emmaüs physiques, encore moins chers."},
+{n:"Guerrisol",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise occasion friperie vintage",a:"8 bd de Sébastopol (4e) · 21 bd Marguerite-de-Rochechouart (9e) · 5 av. d'Italie (13e) · 90 av. du Général-Leclerc (14e) · 13 av. de Clichy (17e), et d'autres",m:"Guerrisol Paris",u:gm("Guerrisol Paris"),c:"Seconde main",p:"FHE",w:"M",$:1,x:1,d:"Friperies parisiennes historiques à tout petits prix, surtout vers Barbès et Clignancourt.",t:"Il faut fouiller : prévois du temps et viens en semaine."},
+{n:"Friperies au kilo (Kilo Shop…)",k:"vêtement pull jean veste vintage friperie occasion",a:"69-71 rue de la Verrerie (4e) · 25 bd Saint-Michel (5e) · 125 bd Saint-Germain (6e), et d'autres",m:"Kilo Shop Paris",u:gm("Kilo Shop Paris"),c:"Seconde main",p:"FH",w:"M",$:1,x:1,d:"Tu payes au poids : intéressant pour pulls, jeans et vestes vintage.",t:"Les opérations « -50 % sur le kilo » sont les meilleurs jours."},
+{n:"Emmaüs, Croix-Rouge, ressourceries",k:"vêtement jouet vaisselle meuble livre occasion",a:"Une boutique dans presque chaque arrondissement",u:gm("ressourcerie Paris"),c:"Seconde main",p:"FHEB",w:"M",$:1,x:1,d:"Boutiques solidaires de quartier : vêtements, jouets, vaisselle, petits meubles à prix symboliques.",t:"Repère celle de ton arrondissement et passe régulièrement : les arrivages changent tout le temps."},
+{n:"Puces de Vanves",k:"brocante vintage déco vaisselle livre bijou meuble occasion",a:"Av. Georges-Lafenestre et av. Marc-Sangnier, 75014 Paris · samedi et dimanche 7h-14h",m:"Marché aux puces de la Porte de Vanves, 75014 Paris",u:gm("Puces de Vanves Paris"),c:"Seconde main",p:"FHEB",w:"M",$:1,x:1,d:"Brocante en plein air le week-end, plus abordable que les puces de Saint-Ouen.",t:"Arrive tôt le matin pour le choix, ou en fin de marché pour négocier."},
+{n:"Vide-greniers.org",k:"brocante vide-grenier braderie occasion",u:"https://vide-greniers.org",c:"Seconde main",p:"FHEB",w:"L",$:1,d:"Agenda des vide-greniers, braderies et bourses aux vêtements près de chez toi.",t:"Filtre par date et par ville pour trouver les braderies du week-end."},
+{n:"Brocabrac",k:"brocante vide-grenier braderie occasion",u:"https://www.brocabrac.fr",c:"Seconde main",p:"FHEB",w:"L",$:1,d:"Autre agenda des brocantes et bourses puériculture, avec carte.",t:"Croise avec Vide-greniers.org : chaque site n'a pas toutes les dates."},
+{n:"Selency",k:"meuble vintage déco lampe occasion",u:"https://www.selency.fr",c:"Seconde main",p:"FH",w:"L",$:2,x:1,d:"Meubles et déco vintage d'occasion, sélectionnés. Plus joli que Leboncoin, un peu plus cher.",t:"Fais une offre au vendeur : la négociation est prévue sur le site."},
+{n:"Back Market",k:"téléphone smartphone ordinateur tablette console électroménager lave-linge aspirateur reconditionné",u:"https://www.backmarket.fr",c:"Maison",p:"FHE",w:"L",$:2,d:"Téléphones, ordinateurs, tablettes et électroménager reconditionnés et garantis.",t:"Idéal pour la première tablette ou le premier téléphone des ados."},
+{n:"Action",k:"jouet déco cadeau loisirs créatifs papeterie fourniture scolaire ménage hygiène bougie rangement fête",u:"https://www.action.com/fr-fr",c:"Jouets & cadeaux",p:"FHEB",w:"LM",$:1,d:"Jouets, loisirs créatifs, déco, ménage et hygiène à prix cassés. Nouveautés chaque semaine.",t:"Parfait pour les cadeaux d'anniversaire des copains de classe et les fournitures."},
+{n:"Smyths Toys",k:"jouet lego poupée jeu console",u:"https://www.smythstoys.com/fr/fr-fr",c:"Jouets & cadeaux",p:"EB",w:"LM",$:1,d:"Hypermarché du jouet, souvent moins cher que les enseignes classiques sur les grandes marques.",t:"Compare toujours avec Amazon et Leclerc avant Noël."},
+{n:"King Jouet · JouéClub",k:"jouet lego poupée jeu de société",u:"https://www.king-jouet.com",c:"Jouets & cadeaux",p:"EB",w:"LM",$:2,d:"Enseignes spécialisées avec beaucoup de choix et des conseils par âge.",t:"Leurs catalogues de Noël ont des offres « 2e jouet » : garde-les."},
+{n:"Flying Tiger",k:"cadeau papeterie gadget fête déco jouet",u:"https://flyingtiger.com/fr-fr",c:"Jouets & cadeaux",p:"FHE",w:"LM",$:1,x:1,d:"Petits objets design et amusants à quelques euros : cadeaux de copines, pochettes surprises.",t:"Super pour remplir les sachets de goûter d'anniversaire."},
+{n:"Hema",k:"papeterie fourniture scolaire cadeau bébé cuisine déco",u:"https://www.hema.com/fr-fr",c:"Jouets & cadeaux",p:"FHEB",w:"LM",$:1,x:1,d:"Papeterie, petits cadeaux, accessoires bébé et maison, style néerlandais simple.",t:"Fournitures scolaires de bonne qualité à prix doux."},
+{n:"Søstrene Grene",k:"déco loisirs créatifs papeterie cuisine rangement",u:"https://sostrenegrene.com/fr",c:"Jouets & cadeaux",p:"FE",w:"LM",$:1,x:1,d:"Déco et loisirs créatifs scandinaves très abordables. Ambiance plus jolie qu'Action.",t:"Matériel de bricolage enfant pour les mercredis après-midi."},
+{n:"Okkazeo",k:"jeu de société occasion",u:"https://www.okkazeo.com",c:"Jouets & cadeaux",p:"FHE",w:"L",$:1,x:1,d:"Jeux de société d'occasion entre particuliers, souvent à moitié prix.",t:"Idéal pour un cadeau neuf ou presque, à petit prix."},
+{n:"Gibert",k:"livre livre scolaire bd manga disque occasion",a:"26 boulevard Saint-Michel, 75006 Paris",m:"Gibert Joseph, 26 boulevard Saint-Michel, 75006 Paris",u:"https://www.gibert.com",c:"Jouets & cadeaux",p:"FHE",w:"LM",$:1,d:"Librairie parisienne avec un énorme rayon de livres d'occasion, scolaires compris.",t:"Rachète et revends les livres scolaires d'une année sur l'autre."},
+{n:"Cultura",k:"livre loisirs créatifs bd manga papeterie jeu musique",u:"https://www.cultura.com",c:"Jouets & cadeaux",p:"FHE",w:"LM",$:2,d:"Livres, loisirs créatifs, musique. Ateliers enfants en magasin.",t:"La carte fidélité gratuite cumule des euros sur chaque achat."},
+{n:"Gifi",k:"déco fête rangement meuble vaisselle linge cadeau",u:"https://www.gifi.fr",c:"Maison",p:"FHE",w:"LM",$:1,d:"Déco, fête, rangement et petit mobilier à petits prix.",t:"Rayon fête imbattable pour les anniversaires."},
+{n:"La Foir'Fouille",k:"vaisselle cuisine déco rangement jardin",u:"https://www.lafoirfouille.fr",c:"Maison",p:"FHE",w:"LM",$:1,d:"Bazar maison, cuisine et jardin, beaucoup de choix en vaisselle.",t:"Équipe la cuisine d'un grand foyer pour pas cher."},
+{n:"Centrakor",k:"déco linge rangement coussin rideau",u:"https://www.centrakor.com",c:"Maison",p:"FHE",w:"LM",$:1,d:"Déco, linge de maison et rangement, un peu plus tendance que Gifi.",t:"Boîtes de rangement pour les jouets à bon prix."},
+{n:"B&M",k:"ménage déco jouet rangement épicerie jardin",u:"https://www.bmstores.fr",c:"Maison",p:"FHE",w:"M",$:1,d:"Discounter britannique : maison, ménage, épicerie, jouets dans un grand magasin.",t:"Les produits ménagers de marque y sont souvent moins chers qu'au supermarché."},
+{n:"Stokomani",k:"vêtement déco beauté parfum jouet linge déstockage",u:"https://www.stokomani.fr",c:"Maison",p:"FHEB",w:"M",$:1,x:1,d:"Déstockage de grandes marques : textile, maison, beauté, jouets. Arrivages imprévisibles.",t:"Passe souvent : quand tu vois une bonne affaire, prends-la, elle ne reviendra pas."},
+{n:"Noz",k:"déstockage vêtement épicerie déco bricolage",u:"https://www.noz.fr",c:"Maison",p:"FHEB",w:"M",$:1,x:1,d:"Le roi du déstockage : surplus et fins de séries de tout, à très bas prix.",t:"Vérifie les dates sur l'alimentaire et l'état des emballages."},
+{n:"Electro Dépôt",k:"électroménager lave-linge réfrigérateur frigo aspirateur micro-ondes télévision ordinateur",u:"https://www.electrodepot.fr",c:"Maison",p:"FH",w:"LM",$:1,d:"Électroménager et high-tech discount : lave-linge, frigo, aspirateur.",t:"Regarde le rayon des produits d'exposition, souvent bien remisés."},
+{n:"Maisons du Monde",k:"meuble déco canapé table luminaire",u:"https://www.maisonsdumonde.com/FR/fr",c:"Maison",p:"FHE",w:"LM",$:3,d:"Meubles et déco jolis mais chers hors promo.",t:"N'achète qu'en soldes ou ventes privées."},
+{n:"La Redoute",k:"vêtement meuble déco linge",u:"https://www.laredoute.fr",c:"Maison",p:"FHEB",w:"L",$:2,d:"Mode et maison en ligne, avec la marque déco AM.PM. Grosses remises pendant les soldes.",t:"Codes de bienvenue et promos fréquentes pour les nouveaux clients."},
+{n:"E.Leclerc",k:"courses alimentation couche lait hygiène lessive",u:"https://www.e.leclerc",c:"Courses & hygiène",p:"FHEB",w:"LM",$:1,d:"Souvent classé parmi les hypers les moins chers. Marque Repère pour couches, lait et hygiène.",t:"Le drive fait gagner du temps et évite les achats impulsifs."},
+{n:"Lidl",k:"courses alimentation couche hygiène lessive",u:"https://www.lidl.fr",c:"Courses & hygiène",p:"FHEB",w:"M",$:1,d:"Courses du quotidien à prix discount, couches Lupilu bien notées.",t:"L'appli Lidl Plus donne des coupons chaque semaine."},
+{n:"Aldi",k:"courses alimentation hygiène lessive",u:"https://www.aldi.fr",c:"Courses & hygiène",p:"FHEB",w:"M",$:1,d:"Discounter alimentaire, très présent en Île-de-France.",t:"Compare le panier avec Lidl : l'écart varie selon les produits."},
+{n:"Grand Frais",k:"fruit légume fromage viande poisson épice",u:"https://www.grandfrais.com",c:"Courses & hygiène",p:"FHEB",w:"M",$:1,d:"Fruits, légumes et produits frais du monde à prix serrés.",t:"Sur le frais, c'est souvent moins cher que le supermarché."},
+{n:"Costco",k:"courses gros volume couche lessive riz viande",a:"3 avenue de Bréhat, 91140 Villebon-sur-Yvette · 35 route de Paris, 77340 Pontault-Combault",m:"Costco Wholesale Île-de-France",u:"https://www.costco.fr",c:"Courses & hygiène",p:"FHEB",w:"LM",$:1,x:1,d:"Entrepôt américain en Île-de-France : très gros formats (couches, lessive, riz, viande). Carte membre payante.",t:"L'adhésion annuelle n'est rentable que si tu achètes en gros : calcule avant."},
+{n:"Tang Frères",k:"riz épice nouille sauce légume asiatique",a:"48 avenue d'Ivry, 75013 Paris",m:"Tang Frères, 48 avenue d'Ivry, 75013 Paris",u:gm("Tang Frères Paris 13"),c:"Courses & hygiène",p:"FHEB",w:"M",$:1,x:1,d:"Supermarché asiatique du 13e : riz en sacs de 20 kg, épices, légumes à bas prix.",t:"Parfait pour le riz, les épices et les produits introuvables ailleurs."},
+{n:"Too Good To Go",k:"pain viennoiserie repas panier anti-gaspi",u:"https://www.toogoodtogo.com/fr",c:"Courses & hygiène",p:"FHEB",w:"L",$:1,d:"Paniers d'invendus de boulangeries et supermarchés à environ un tiers du prix.",t:"Les paniers des boulangeries le soir sont les plus généreux."},
+{n:"Marché d'Aligre",k:"fruit légume fromage brocante",a:"Place et rue d'Aligre, 75012 Paris · du mardi au dimanche, le matin",m:"Marché d'Aligre, place d'Aligre, 75012 Paris",u:gm("Marché d'Aligre Paris"),c:"Courses & hygiène",p:"FHEB",w:"M",$:1,x:1,d:"Un des marchés les moins chers de Paris (12e), avec brocante à côté.",t:"En fin de matinée, les commerçants baissent leurs prix."},
+{n:"La Vallée Village",k:"vêtement sac chaussure marque luxe",a:"3 cours de la Garonne, 77700 Serris",m:"La Vallée Village, 3 cours de la Garonne, 77700 Serris",u:"https://www.thebicestercollection.com/la-vallee-village/fr",c:"Outlets & ventes privées",p:"FHE",w:"M",$:3,d:"Village outlet de grandes marques près de Disneyland, au moins un tiers moins cher que le prix boutique.",t:"Pour un manteau ou un sac de marque, pas pour les basiques."},
+{n:"One Nation Paris",k:"vêtement sac chaussure marque",a:"1 avenue du Président-Kennedy, 78340 Les Clayes-sous-Bois",m:"One Nation Paris Outlet, Les Clayes-sous-Bois",u:"https://www.onenation.fr",c:"Outlets & ventes privées",p:"FHE",w:"M",$:3,d:"Outlet de marques premium à l'ouest de Paris (Les Clayes-sous-Bois).",t:"Les week-ends de « démarque supplémentaire » valent le déplacement."},
+{n:"Marques Avenue",k:"vêtement chaussure linge marque",a:"9 quai du Châtelier, 93450 L'Île-Saint-Denis · 2 rue Jean-Cocteau, 91100 Corbeil-Essonnes",m:"Marques Avenue Île-de-France",u:"https://www.marquesavenue.com",c:"Outlets & ventes privées",p:"FHEB",w:"M",$:2,d:"Centres de magasins d'usine de marques plus accessibles, dont L'Île-Saint-Denis près de Paris.",t:"Bonnes marques enfants et sport à prix d'usine."},
+{n:"Veepee",k:"vêtement puériculture déco voyage marque",u:"https://www.veepee.fr",c:"Outlets & ventes privées",p:"FHEB",w:"L",$:2,d:"Ventes privées de tout : mode, puériculture, maison, voyages.",t:"Les ventes de puériculture de marque y sont fréquentes."},
+{n:"Showroomprivé",k:"vêtement beauté déco marque",u:"https://www.showroomprive.com",c:"Outlets & ventes privées",p:"FHEB",w:"L",$:2,d:"Ventes privées mode, beauté et maison, beaucoup de marques françaises.",t:"Vérifie les frais et délais de retour avant d'acheter."},
+{n:"Dealabs",k:"promo bon plan code promo",u:"https://www.dealabs.com",c:"Applis & astuces",p:"FHEB",w:"L",$:1,d:"Communauté qui partage les meilleures promos et erreurs de prix du jour.",t:"Crée des alertes sur « poussette », « lave-linge » ou « Lego »."},
+{n:"iGraal",k:"cashback remboursement",u:"https://fr.igraal.com",c:"Applis & astuces",p:"FHEB",w:"L",$:1,d:"Cashback : une partie de tes achats en ligne te revient en argent.",t:"Passe toujours par iGraal ou Poulpeo avant une grosse commande."},
+{n:"Poulpeo",k:"cashback code promo",u:"https://www.poulpeo.com",c:"Applis & astuces",p:"FHEB",w:"L",$:1,d:"Cashback et codes promo, alternative française à iGraal.",t:"Compare le taux de cashback entre les deux pour la même boutique."},
+{n:"Idealo",k:"comparateur prix",u:"https://www.idealo.fr",c:"Applis & astuces",p:"FHEB",w:"L",$:1,d:"Comparateur de prix avec historique : tu vois si une promo est vraie.",t:"Regarde la courbe de prix avant le Black Friday."},
+{n:"Bonial",k:"catalogue promo",u:"https://www.bonial.fr",c:"Applis & astuces",p:"FHEB",w:"L",$:1,d:"Tous les catalogues promo des magasins près de chez toi au même endroit.",t:"Planifie la semaine de courses selon les promos."}
+];
+const KEEP=[["Vinted","Le réflexe n°1 : vêtements, chaussures et sacs d'occasion pour quelques euros."],["Kiabi","Le plus large choix à petit prix en magasin, pour tous les âges."],["Primark","Les basiques et pyjamas les moins chers, uniquement en magasin."],["Action","Déco, cadeaux, ménage et hygiène à prix cassés, nouveautés chaque semaine."],["Lidl","Courses discount, et arrivages textile et maison chaque semaine."],["Too Good To Go","Paniers d'invendus à environ un tiers du prix, tous les soirs."],["IKEA (enfants)","Le coin « Bonnes affaires » pour meubler son logement à prix cassés."],["iGraal","Du cashback sur chaque achat en ligne, à activer avant de payer."]];
+const KN=KEEP.map(k=>k[0]);
+const CAL=[["6 jan → 2 fév","Soldes d'hiver"],["Mars · septembre","Bourses aux vêtements enfants"],["Avril → octobre","Vide-greniers et braderies"],["Mi-juillet → août","Promos rentrée scolaire"],["23 juin → 20 juil","Soldes d'été"],["Fin novembre","Black Friday"],["Toute l'année","Ventes privées et arrivages Lidl"]];
+const TIPS=[["Cartes fidélité","Kiabi, Cultura, Lidl Plus : les cartes gratuites rapportent vite des bons d'achat."],["Seconde main d'abord","Vinted, Leboncoin et ressourceries avant le neuf : souvent la même qualité pour bien moins cher."],["Acheter durable","Mieux vaut un basique de qualité moyenne (Uniqlo, Decathlon) qui dure qu'un premier prix à racheter."],["Revendre","Revends ce que tu ne portes plus : l'argent finance tes prochains achats."],["Cashback systématique","Toute commande en ligne passe par iGraal ou Poulpeo. Quelques euros à chaque fois."],["Vérifier les promos","Un prix barré peut être gonflé : contrôle l'historique sur Idealo."],["Acheter à contre-saison","Manteaux en janvier, maillots en août : jusqu'à -70 %."],["S'équiper en arrivant","Meubles et électroménager : Leboncoin, Emmaüs et le coin Bonnes affaires d'IKEA avant le neuf."]];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={cat:"Tout",pro:"",can:"T",q:"",v:"",view:"liste",fav:false},favs=[];
+try{st.view=localStorage.getItem("bp-vue")||"liste"}catch(e){}
+try{st.v=localStorage.getItem("bp-ville")||""}catch(e){}
+try{favs=JSON.parse(localStorage.getItem("bp-favs")||"[]")}catch(e){}
+const saveF=()=>{try{localStorage.setItem("bp-favs",JSON.stringify(favs))}catch(e){}};
+
+const chips=(el,items,key)=>{$(el).innerHTML=items.map(([v,l])=>`<button class="chip" data-k="${key}" data-v="${esc(v)}" aria-pressed="${st[key]===v}">${esc(l)}</button>`).join("")};
+const drawChips=()=>{chips("cats",CATS.map(c=>[c,c]),"cat");chips("pros",[["","Tous"],...Object.entries(PROS)],"pro");chips("cans",Object.entries(CANS),"can")};
+
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const stem=w=>w.replace(/(s|x)$/,"");
+const words=q=>norm(q).split(/[\s,]+/).filter(w=>w.length>1).map(stem);
+const hay=x=>norm(x.n+" "+(x.k||"")).split(/[^a-z0-9-]+/).map(stem);
+const match=(x,q)=>{const H=hay(x);return words(q).every(w=>H.some(h=>h.startsWith(w)))};
+const hits=x=>{if(!st.q)return[];const ws=words(st.q);return[...new Set((x.k||"").split(" ").filter(k=>ws.some(w=>stem(norm(k)).startsWith(w))))].slice(0,4)};
+const inCity=x=>st.v&&x.a&&norm(x.a).includes(norm(st.v));
+const list=()=>D.filter(x=>(st.cat==="Tout"||x.c===st.cat)&&(!st.pro||x.p.includes(st.pro))&&(st.can==="T"||x.w.includes(st.can))&&(!st.fav||favs.includes(x.n))&&(!st.q||norm(x.n).includes(norm(st.q))||match(x,st.q))).sort((a,b)=>inCity(b)-inCity(a));
+
+const mapsUrl=x=>{const b=x.n.replace(/ \(.*\)/,"");return x.m?gm(x.m):gm(b+(st.v?" près de "+st.v:" Paris"))};
+const adr=x=>x.a?`<div class="adr"><b>Adresse</b>${esc(x.a)}</div>`:"";
+const links=(x,short)=>{const web=x.w.includes("L")&&!x.u.includes("google.com/maps"),shop=x.w.includes("M");
+return (web?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener">Site →</a>`:"")+(shop?`<a class="go alt" href="${esc(mapsUrl(x))}" target="_blank" rel="noopener">${short?"Magasins":(x.m?"Adresse sur Google Maps":"Adresses des magasins")} →</a>`:"")};
+const card=x=>`<article class="c"><div class="top"><div><div class="cat">${esc(x.c)}</div><h3>${esc(x.n)}</h3></div><button class="st" data-f="${esc(x.n)}" aria-pressed="${favs.includes(x.n)}" aria-label="Favori ${esc(x.n)}">★</button></div>
+<div class="tags"><span class="tg p">${PR[x.$]}</span>${KN.includes(x.n)?'<span class="tg k2">À retenir</span>':""}${x.x?'<span class="tg n">Pépite</span>':""}<span class="tg">${x.w==="LM"?"En ligne + magasin":x.w==="L"?"En ligne":"En magasin"}</span>${[...x.p].map(p=>`<span class="tg">${PROS[p]}</span>`).join("")}</div>
+<p class="d">${esc(x.d)}</p>${hits(x).length?`<p class="hit">Vend : ${hits(x).map(esc).join(", ")}</p>`:""}${st.can==="M"?adr(x):""}<p class="t"><b>Mon astuce :</b> ${esc(x.t)}</p><div class="lk">${links(x,0)}</div></article>`;
+
+const row=x=>`<article class="r"><div><h3>${esc(x.n)}</h3><span class="meta"><b>${PR[x.$]}</b> · ${esc(x.c)} · ${x.w==="LM"?"En ligne + magasin":x.w==="L"?"En ligne":"En magasin"}${x.x?" · Pépite":""}${KN.includes(x.n)?' · <b>À retenir</b>':""}</span></div><p class="d">${esc(x.d)}</p>${hits(x).length?`<p class="hit">Vend : ${hits(x).map(esc).join(", ")}</p>`:""}${st.can==="M"?adr(x):""}<div class="act"><button class="st" data-f="${esc(x.n)}" aria-pressed="${favs.includes(x.n)}" aria-label="Favori ${esc(x.n)}">★</button>${links(x,1)}</div></article>`;
+const draw=()=>{const L=list(),g=$("grid"),li=st.view==="liste";g.className=li?"list":"";g.innerHTML=L.map(li?row:card).join("");$("vList").setAttribute("aria-pressed",li);$("vCard").setAttribute("aria-pressed",!li);$("empty").style.display=L.length?"none":"block";$("count").textContent=(st.fav?"Mes favoris":st.cat==="Tout"?"Toutes les adresses":st.cat)+" · "+L.length;$("fav").setAttribute("aria-pressed",st.fav);$("reset").disabled=!(st.q||st.v||st.cat!=="Tout"||st.pro||st.can!=="T"||st.fav)};
+
+$("cal").innerHTML=CAL.map(([d,l])=>`<div class="dt"><b>${esc(d)}</b><span>${esc(l)}</span></div>`).join("");
+{const c=$("cal"),w=c.parentElement,pv=$("calPrev"),nx=$("calNext");
+const upd=()=>{const m=c.scrollWidth-c.clientWidth;pv.hidden=c.scrollLeft<4;nx.hidden=c.scrollLeft>m-4;w.classList.toggle("end",c.scrollLeft>m-4)};
+pv.addEventListener("click",()=>c.scrollBy({left:-c.clientWidth*.8}));nx.addEventListener("click",()=>c.scrollBy({left:c.clientWidth*.8}));
+c.addEventListener("scroll",upd,{passive:true});const cro=new ResizeObserver(upd);cro.observe(c);upd();}
+$("keep").innerHTML=KEEP.map(([n,w])=>`<button class="k" data-n="${esc(n)}"><i>★</i><div><b>${esc(n.replace(/ \(.*\)/,""))}</b><span>${esc(w)}</span></div></button>`).join("");
+$("keep").addEventListener("click",e=>{const b=e.target.closest(".k");if(!b)return;Object.assign(st,{q:b.dataset.n,cat:"Tout",pro:"",can:"T",fav:false});$("q").value=b.dataset.n;drawChips();draw();$("count").scrollIntoView({behavior:"smooth",block:"start"})});
+$("tips").innerHTML=TIPS.map(([a,b])=>`<div class="tp"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("");
+
+document.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){st[c.dataset.k]=c.dataset.v;drawChips();draw();return}
+const f=e.target.closest(".st");if(f){const n=f.dataset.f;favs=favs.includes(n)?favs.filter(v=>v!==n):[...favs,n];saveF();draw()}});
+$("fav").addEventListener("click",()=>{st.fav=!st.fav;draw()});
+$("reset").addEventListener("click",()=>{Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false});$("q").value="";$("ville").value="";try{localStorage.removeItem("bp-ville")}catch(e){}drawChips();draw();$("q").focus()});
+const setView=v=>{st.view=v;try{localStorage.setItem("bp-vue",v)}catch(e){}draw()};
+$("vList").addEventListener("click",()=>setView("liste"));$("vCard").addEventListener("click",()=>setView("cartes"));
+$("q").addEventListener("input",e=>{st.q=e.target.value.trim();draw()});
+$("ville").value=st.v;
+$("ville").addEventListener("input",e=>{st.v=e.target.value.trim();try{localStorage.setItem("bp-ville",st.v)}catch(x){}if(st.v&&st.can==="T"){st.can="M";drawChips()}draw()});
+addEventListener("claude:export",e=>e.detail.setRows("#grid",D.map(x=>({"Enseigne":x.n,"Catégorie":x.c,"Prix":PR[x.$],"Canal":x.w==="LM"?"En ligne + magasin":x.w==="L"?"En ligne":"En magasin","Pour":[...x.p].map(p=>PROS[p]).join(", "),"Différence":x.d,"Astuce":x.t,"Adresse":x.a||"Plusieurs magasins","Lien":x.u,"Favori":favs.includes(x.n)?"oui":""}))));
+drawChips();draw();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
