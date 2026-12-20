@@ -8,8 +8,8 @@ DTSTAMP:20261220T140000Z
 DTSTART;VALUE=DATE:20270623
 DTEND;VALUE=DATE:20270721
 SUMMARY:Soldes d'été
-DESCRIPTION:Soldes d'été en France. Le guide : https://aina-ny.github.io/bons-plans-paris/
-URL:https://aina-ny.github.io/bons-plans-paris/
+DESCRIPTION:Soldes d'été en France. Le guide : https://acheter-malin.github.io/bons-plans-paris/
+URL:https://acheter-malin.github.io/bons-plans-paris/
 BEGIN:VALARM
 TRIGGER:-P1D
 ACTION:DISPLAY

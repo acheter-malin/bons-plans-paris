@@ -9,7 +9,7 @@ DTSTART;VALUE=DATE:20271126
 DTEND;VALUE=DATE:20271127
 SUMMARY:Black Friday
 DESCRIPTION:Black Friday. Compare les prix sur Idealo avant d'acheter.
-URL:https://aina-ny.github.io/bons-plans-paris/
+URL:https://acheter-malin.github.io/bons-plans-paris/
 BEGIN:VALARM
 TRIGGER:-P1D
 ACTION:DISPLAY

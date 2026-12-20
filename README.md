@@ -1,6 +1,6 @@
 # Acheter malin à Paris
 
-Site : https://aina-ny.github.io/bons-plans-paris/
+Site : https://acheter-malin.github.io/bons-plans-paris/
 
 ## Modifier les adresses
 
