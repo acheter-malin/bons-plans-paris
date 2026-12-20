@@ -9,8 +9,8 @@
 <meta property="og:title" content="Acheter malin à Paris">
 <meta property="og:description" content="69 bonnes adresses pour acheter moins cher à Paris, en ligne ou en magasin.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://acheter-malin.github.io/bons-plans-paris/">
-<meta property="og:image" content="https://acheter-malin.github.io/bons-plans-paris/og.png">
+<meta property="og:url" content="https://acheter-malin-paris.vercel.app/">
+<meta property="og:image" content="https://acheter-malin-paris.vercel.app/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#d93b20">
@@ -424,7 +424,7 @@ $("go").addEventListener("click",goSearch);
 ["q","ville"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();goSearch()}}));
 ["bmin","bmax"].forEach(id=>$(id).addEventListener("input",()=>{st.lo=Math.max(0,+$("bmin").value||0);st.hi=Math.max(0,+$("bmax").value||0);draw()}));
 $("reset").addEventListener("click",()=>{Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false,lo:0,hi:0});$("bmin").value="";$("bmax").value="";geo=null;$("geo").setAttribute("aria-pressed","false");$("q").value="";$("ville").value="";try{localStorage.removeItem("bp-ville")}catch(e){}draw();$("q").focus()});
-const SITE=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname)?location.origin+location.pathname.replace(/[^/]*$/,""):"https://acheter-malin.github.io/bons-plans-paris/";
+const SITE=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname)?location.origin+location.pathname.replace(/[^/]*$/,""):"https://acheter-malin-paris.vercel.app/";
 const favText=()=>"Mes bonnes adresses pour acheter malin à Paris :\n"+D.filter(x=>favs.includes(x.n)).map(x=>"- "+x.n+" : "+(x.a?x.a+" — ":"")+x.u).join("\n")+"\n\nTout le guide : "+SITE;
 $("copyFav").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(favText());toast("Liste copiée")}catch(e){toast("Copie impossible sur cet appareil")}});
 $("wa").addEventListener("click",()=>{window.open("https://wa.me/?text="+encodeURIComponent(favText()),"_blank","noopener")});
@@ -438,7 +438,7 @@ $("tips").innerHTML=TIPS.map(([a,b])=>`<div class="tp"><b>${esc(a)}</b><p>${esc(
 {const hero=document.querySelector(".hero"),sb=$("sticky");const io=new IntersectionObserver(es=>{for(const e of es){const on=!e.isIntersecting;sb.classList.toggle("on",on);sb.setAttribute("aria-hidden",!on);for(const b of sb.querySelectorAll("button"))b.tabIndex=on?0:-1}});io.observe(hero)}
 $("stSearch").addEventListener("click",()=>{scrollTo({top:0,behavior:"smooth"});setTimeout(()=>$("q").focus(),350)});
 $("stFav").addEventListener("click",()=>$("favBtn").click());
-if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
+if("serviceWorker" in navigator&&/(github\.io|vercel\.app)$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 fromHash();$("q").value=st.q;$("ville").value=st.v;if(st.lo)$("bmin").value=st.lo;if(st.hi)$("bmax").value=st.hi;
 $("grid").innerHTML='<div class="sk" aria-hidden="true"></div>'.repeat(6)+'<span class="note" role="status">Chargement des adresses…</span>';
 fetch("enseignes.csv",{cache:"no-cache"}).then(x=>{if(!x.ok)throw 0;return x.text()}).then(t=>{D=fromCSV(t)}).catch(()=>{$("grid").innerHTML='<p class="note">Impossible de charger la liste des adresses. Recharge la page.</p>'}).then(()=>{if(D.length){draw();if(st.q||st.cat!=="Tout")$("count").scrollIntoView({block:"start"})}});

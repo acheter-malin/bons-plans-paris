@@ -1,6 +1,6 @@
 # Acheter malin à Paris
 
-Site : https://acheter-malin.github.io/bons-plans-paris/
+Site : https://acheter-malin-paris.vercel.app/ (publié automatiquement par Vercel à chaque modification sur GitHub ; copie de secours : https://acheter-malin.github.io/bons-plans-paris/)
 
 ## Modifier les adresses
 
