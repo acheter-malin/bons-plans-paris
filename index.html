@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bons plans shopping Paris</title>
 <meta name="claude:search" content="Guide interactif des bonnes adresses pour acheter moins cher à Paris et en France : vêtements, chaussures, bébé, jouets, maison, courses, seconde main et outlets. On filtre par catégorie, par profil et par canal en ligne ou en magasin, et on garde ses favoris. Affichage en liste compacte ou en cartes, champ ville pour les adresses. Style épuré noir et blanc avec un accent rouge, façon catalogue de magasin.">
+<meta name="description" content="Carnet d'adresses pour acheter moins cher à Paris : 70 enseignes et bons plans pour vêtements, chaussures, bébé, cadeaux, maison et courses, en ligne ou en magasin.">
+<meta property="og:title" content="Acheter malin à Paris">
+<meta property="og:description" content="70 bonnes adresses pour acheter moins cher à Paris, en ligne ou en magasin.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://aina-ny.github.io/bons-plans-paris/">
+<meta property="og:image" content="https://aina-ny.github.io/bons-plans-paris/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111'/%3E%3Ccircle cx='46' cy='46' r='8' fill='%23e1251b'/%3E%3Ctext x='10' y='42' font-family='Arial' font-weight='700' font-size='34' fill='%23fff'%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -36,6 +45,7 @@ button,input{font:inherit;color:inherit}
 #q:focus,#ville:focus{border-color:var(--ink);outline:none;background:var(--bg)}
 .tabs{display:flex;gap:22px;overflow-x:auto;scrollbar-width:none;margin-top:22px}
 .tabs::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
+.fade{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 48px),transparent)}
 .tabs .chip{flex:none;height:44px;padding:0;border:0;border-bottom:2px solid transparent;background:none;cursor:pointer;white-space:nowrap;color:var(--mute);font-weight:500}
 .tabs .chip[aria-pressed=true]{color:var(--ink);border-color:var(--ink)}
 .subf{display:flex;flex-wrap:wrap;gap:10px 24px;padding-top:14px;padding-bottom:18px}
@@ -79,7 +89,7 @@ button,input{font:inherit;color:inherit}
 .dt span{color:var(--mute)}
 @media(max-width:640px){.cal .in{display:block}.cal h2{margin-bottom:10px}.dt:first-child{padding-left:0;border:0}}
 </style>
-<section class="cal">
+<section class="cal" id="calSec">
  <div class="wrap in">
   <h2>À noter</h2>
   <div class="carw">
@@ -102,7 +112,7 @@ button,input{font:inherit;color:inherit}
 .k span{display:block;font-size:14px;color:var(--mute)}
 .tg.k2{background:var(--acc);color:var(--onacc)}
 </style>
-<section class="wrap keep">
+<section class="wrap keep" id="keepSec">
  <h2>À retenir en priorité</h2>
  <p>Les adresses qui font la plus grosse différence sur le budget. Touche-en une pour l'afficher.</p>
  <div class="kl" id="keep"></div>
@@ -297,7 +307,8 @@ const card=x=>`<article class="c"><div class="top"><div><div class="cat">${esc(x
 <p class="d">${esc(x.d)}</p>${hits(x).length?`<p class="hit">Vend : ${hits(x).map(esc).join(", ")}</p>`:""}${st.can==="M"?adr(x):""}<p class="t"><b>Mon astuce :</b> ${esc(x.t)}</p><div class="lk">${links(x,0)}</div></article>`;
 
 const row=x=>`<article class="r"><div><h3>${esc(x.n)}</h3><span class="meta"><b>${PR[x.$]}</b> · ${esc(x.c)} · ${x.w==="LM"?"En ligne + magasin":x.w==="L"?"En ligne":"En magasin"}${x.x?" · Pépite":""}${KN.includes(x.n)?' · <b>À retenir</b>':""}</span></div><p class="d">${esc(x.d)}</p>${hits(x).length?`<p class="hit">Vend : ${hits(x).map(esc).join(", ")}</p>`:""}${st.can==="M"?adr(x):""}<div class="act"><button class="st" data-f="${esc(x.n)}" aria-pressed="${favs.includes(x.n)}" aria-label="Favori ${esc(x.n)}">★</button>${links(x,1)}</div></article>`;
-const draw=()=>{const L=list(),g=$("grid"),li=st.view==="liste";g.className=li?"list":"";g.innerHTML=L.map(li?row:card).join("");$("vList").setAttribute("aria-pressed",li);$("vCard").setAttribute("aria-pressed",!li);$("empty").style.display=L.length?"none":"block";$("count").textContent=(st.fav?"Mes favoris":st.cat==="Tout"?"Toutes les adresses":st.cat)+" · "+L.length;$("fav").setAttribute("aria-pressed",st.fav);$("reset").disabled=!(st.q||st.v||st.cat!=="Tout"||st.pro||st.can!=="T"||st.fav)};
+const fades=()=>{for(const e of [$("cats"),$("pros"),$("cans")])if(e)e.classList.toggle("fade",e.scrollLeft<e.scrollWidth-e.clientWidth-4)};
+const draw=()=>{const L=list(),g=$("grid"),li=st.view==="liste";g.className=li?"list":"";g.innerHTML=L.map(li?row:card).join("");$("vList").setAttribute("aria-pressed",li);$("vCard").setAttribute("aria-pressed",!li);$("empty").style.display=L.length?"none":"block";$("count").textContent=(st.fav?"Mes favoris":st.cat==="Tout"?"Toutes les adresses":st.cat)+" · "+L.length;$("fav").setAttribute("aria-pressed",st.fav);const act=!!(st.q||st.cat!=="Tout"||st.pro||st.can!=="T"||st.fav);$("reset").disabled=!(act||st.v);$("keepSec").hidden=act;$("calSec").hidden=act;fades()};
 
 $("cal").innerHTML=CAL.map(([d,l])=>`<div class="dt"><b>${esc(d)}</b><span>${esc(l)}</span></div>`).join("");
 {const c=$("cal"),w=c.parentElement,pv=$("calPrev"),nx=$("calNext");
@@ -316,8 +327,10 @@ const setView=v=>{st.view=v;try{localStorage.setItem("bp-vue",v)}catch(e){}draw(
 $("vList").addEventListener("click",()=>setView("liste"));$("vCard").addEventListener("click",()=>setView("cartes"));
 $("q").addEventListener("input",e=>{st.q=e.target.value.trim();draw()});
 $("ville").value=st.v;
-$("ville").addEventListener("input",e=>{st.v=e.target.value.trim();try{localStorage.setItem("bp-ville",st.v)}catch(x){}if(st.v&&st.can==="T"){st.can="M";drawChips()}draw()});
+$("ville").addEventListener("input",e=>{st.v=e.target.value.trim();try{localStorage.setItem("bp-ville",st.v)}catch(x){}draw()});
 addEventListener("claude:export",e=>e.detail.setRows("#grid",D.map(x=>({"Enseigne":x.n,"Catégorie":x.c,"Prix":PR[x.$],"Canal":x.w==="LM"?"En ligne + magasin":x.w==="L"?"En ligne":"En magasin","Pour":[...x.p].map(p=>PROS[p]).join(", "),"Différence":x.d,"Astuce":x.t,"Adresse":x.a||"Plusieurs magasins","Lien":x.u,"Favori":favs.includes(x.n)?"oui":""}))));
+for(const id of ["cats","pros","cans"])$(id).addEventListener("scroll",fades,{passive:true});
+addEventListener("resize",fades);
 drawChips();draw();
 }
 </script>
