@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Acheter malin a Paris//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:soldes-hiver-2027@aina-ny.github.io
+DTSTAMP:20261220T140000Z
+DTSTART;VALUE=DATE:20270106
+DTEND;VALUE=DATE:20270203
+SUMMARY:Soldes d'hiver
+DESCRIPTION:Soldes d'hiver en France. Le guide : https://aina-ny.github.io/bons-plans-paris/
+URL:https://aina-ny.github.io/bons-plans-paris/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Soldes d'hiver demain
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Acheter malin a Paris//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:soldes-ete-2027@aina-ny.github.io
+DTSTAMP:20261220T140000Z
+DTSTART;VALUE=DATE:20270623
+DTEND;VALUE=DATE:20270721
+SUMMARY:Soldes d'été
+DESCRIPTION:Soldes d'été en France. Le guide : https://aina-ny.github.io/bons-plans-paris/
+URL:https://aina-ny.github.io/bons-plans-paris/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Soldes d'été demain
+END:VALARM
+END:VEVENT
+END:VCALENDAR

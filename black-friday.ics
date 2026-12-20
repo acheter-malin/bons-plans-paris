@@ -1,0 +1,19 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Acheter malin a Paris//FR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:black-friday-2027@aina-ny.github.io
+DTSTAMP:20261220T140000Z
+DTSTART;VALUE=DATE:20271126
+DTEND;VALUE=DATE:20271127
+SUMMARY:Black Friday
+DESCRIPTION:Black Friday. Compare les prix sur Idealo avant d'acheter.
+URL:https://aina-ny.github.io/bons-plans-paris/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Black Friday demain
+END:VALARM
+END:VEVENT
+END:VCALENDAR
