@@ -64,6 +64,7 @@ button,input{font:inherit;color:inherit}
    <input id="ville" type="search" placeholder="À proximité de… (ville ou code postal)" aria-label="À proximité de : ville ou code postal" autocomplete="address-level2">
    <button id="reset" type="button" disabled>Réinitialiser</button>
   </div>
+  <div class="sug" id="sug"></div>
   <div class="tabs" id="cats" role="group" aria-label="Catégorie"></div>
  </div>
 </header>
@@ -107,6 +108,7 @@ button,input{font:inherit;color:inherit}
 .kl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
 .k{display:flex;gap:12px;align-items:flex-start;text-align:left;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer}
 .k:hover{border-color:var(--ink)}
+@media(max-width:640px){.kl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:4px}.kl::-webkit-scrollbar{display:none}.k{flex:none;width:78%;scroll-snap-align:start}}
 .k i{flex:none;font-style:normal;width:28px;height:28px;border-radius:50%;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;font-size:14px}
 .k b{display:block;font-weight:600}
 .k span{display:block;font-size:14px;color:var(--mute)}
@@ -125,6 +127,13 @@ button,input{font:inherit;color:inherit}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;background:var(--bg2)}
 .seg button{height:36px;padding:0 14px;border:0;border-radius:7px;background:transparent;cursor:pointer;font-weight:500;font-size:14px;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px;color:var(--mute);align-items:center}
+.sug button{height:32px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);cursor:pointer;font-size:14px}
+.sug button:hover{border-color:var(--ink)}
+#share{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:500;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.on{opacity:1}
+.hl{outline:2px solid var(--acc);outline-offset:4px;border-radius:8px}
 #fav{height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:500;font-size:14px}
 #fav[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .note{font-size:13px;color:var(--mute);margin:0 0 14px}.note span{white-space:nowrap}
@@ -161,7 +170,7 @@ button,input{font:inherit;color:inherit}
 .hit{margin:0;font-size:13px;font-weight:600;color:var(--acc)}
 .r .hit{grid-column:1}
 @media(max-width:600px){.r{grid-template-columns:minmax(0,1fr)}.r .act{grid-row:auto;grid-column:1;justify-content:flex-start;max-width:none;margin-top:4px}}
-#empty{display:none;padding:30px 0;color:var(--mute)}
+#empty{display:none;padding:30px 0;color:var(--mute)}#empty .sug{margin-top:12px}
 </style>
 <main class="wrap">
  <div class="bar">
@@ -169,11 +178,13 @@ button,input{font:inherit;color:inherit}
   <div class="tools">
    <div class="seg" role="group" aria-label="Mode de vue"><button id="vList" aria-pressed="true">Liste</button><button id="vCard" aria-pressed="false">Cartes</button></div>
    <button id="fav" aria-pressed="false">★ Favoris</button>
+   <button id="share" type="button">Partager</button>
   </div>
  </div>
  <p class="note"><span>€ très petits prix</span> · <span>€€ prix moyens, à viser en promo</span> · <span>€€€ premium, en outlet ou en soldes</span></p>
  <div id="grid"></div>
- <p id="empty">Aucune adresse ne correspond. Retire un filtre ou change ta recherche.</p>
+ <div id="empty"></div>
+ <div id="toast" role="status"></div>
 </main>
 
 <style>
@@ -204,7 +215,6 @@ const gm=s=>"https://www.google.com/maps/search/"+encodeURIComponent(s);
 const D=[
 {n:"Kiabi",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise chaussure basket body bébé maillot lingerie déguisement accessoire sac",u:"https://www.kiabi.com",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Femme, homme, enfant et bébé sous un même toit, du XS au XXL, à prix très bas.",t:"Prends la carte fidélité gratuite : bons d'achat réguliers et ventes privées avant les soldes."},
 {n:"Primark",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise lingerie maillot déguisement accessoire sac bijou maquillage plaid serviette linge",u:"https://www.primark.com/fr-fr",c:"Vêtements",p:"FHEB",w:"M",$:1,d:"Les prix les plus bas sur les basiques, pyjamas, collants et déguisements. Uniquement en magasin, pas de vente en ligne en France.",t:"Vas-y en semaine le matin : les grands centres commerciaux d'Île-de-France sont pris d'assaut le week-end."},
-{n:"Lidl (textile)",k:"vêtement pyjama sous-vêtement chaussette thermique sport legging body bébé chaussure linge plaid",u:"https://www.lidl.fr",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Arrivages textile chaque semaine (bébé, sport, thermique, pyjamas) à prix plancher. Qualité correcte pour le prix.",t:"Consulte le catalogue dans l'appli le dimanche : les bonnes pièces partent dès le lundi ou le jeudi matin."},
 {n:"Zeeman",k:"chaussette sous-vêtement culotte body bébé pyjama t-shirt linge serviette drap plaid",u:"https://www.zeeman.com/fr",c:"Vêtements",p:"FHEB",w:"LM",$:1,x:1,d:"Discounter néerlandais : chaussettes, sous-vêtements, bodies et linge de maison parmi les moins chers du marché.",t:"Idéal pour les lots de chaussettes et culottes enfants qu'on renouvelle sans arrêt."},
 {n:"Gémo",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise chaussure basket botte sandale",u:"https://www.gemo.fr",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Vêtements et chaussures à petits prix, souvent en périphérie. Plus de choix en chaussures enfant que Kiabi.",t:"Les promos « 2e article » valent le coup pour refaire le plein de basiques."},
 {n:"La Halle",k:"vêtement habit t-shirt pull jean pantalon robe jupe manteau veste doudoune pyjama sous-vêtement culotte chaussette collant legging sweat chemise chaussure basket botte sandale escarpin",u:"https://www.lahalle.com",c:"Vêtements",p:"FHEB",w:"LM",$:1,d:"Mode et chaussures à petits prix. Depuis septembre 2026, la marque Naf Naf femme y est vendue.",t:"Bon plan pour renouveler chaussures et basiques en un seul passage."},
@@ -255,7 +265,7 @@ const D=[
 {n:"Maisons du Monde",k:"meuble déco canapé table luminaire",u:"https://www.maisonsdumonde.com/FR/fr",c:"Maison",p:"FHE",w:"LM",$:3,d:"Meubles et déco jolis mais chers hors promo.",t:"N'achète qu'en soldes ou ventes privées."},
 {n:"La Redoute",k:"vêtement meuble déco linge",u:"https://www.laredoute.fr",c:"Maison",p:"FHEB",w:"L",$:2,d:"Mode et maison en ligne, avec la marque déco AM.PM. Grosses remises pendant les soldes.",t:"Codes de bienvenue et promos fréquentes pour les nouveaux clients."},
 {n:"E.Leclerc",k:"courses alimentation couche lait hygiène lessive",u:"https://www.e.leclerc",c:"Courses & hygiène",p:"FHEB",w:"LM",$:1,d:"Souvent classé parmi les hypers les moins chers. Marque Repère pour couches, lait et hygiène.",t:"Le drive fait gagner du temps et évite les achats impulsifs."},
-{n:"Lidl",k:"courses alimentation couche hygiène lessive",u:"https://www.lidl.fr",c:"Courses & hygiène",p:"FHEB",w:"M",$:1,d:"Courses du quotidien à prix discount, couches Lupilu bien notées.",t:"L'appli Lidl Plus donne des coupons chaque semaine."},
+{n:"Lidl",k:"courses alimentation couche hygiène lessive vêtement pyjama sous-vêtement chaussette thermique sport legging body bébé chaussure linge plaid bricolage",u:"https://www.lidl.fr",c:"Courses & hygiène",p:"FHEB",w:"LM",$:1,d:"Courses du quotidien à prix discount, plus des arrivages textile, maison et bricolage chaque semaine à prix plancher.",t:"L'appli Lidl Plus donne des coupons chaque semaine ; consulte le catalogue le dimanche, les bonnes pièces partent dès le lundi ou le jeudi matin."},
 {n:"Aldi",k:"courses alimentation hygiène lessive",u:"https://www.aldi.fr",c:"Courses & hygiène",p:"FHEB",w:"M",$:1,d:"Discounter alimentaire, très présent en Île-de-France.",t:"Compare le panier avec Lidl : l'écart varie selon les produits."},
 {n:"Grand Frais",k:"fruit légume fromage viande poisson épice",u:"https://www.grandfrais.com",c:"Courses & hygiène",p:"FHEB",w:"M",$:1,d:"Fruits, légumes et produits frais du monde à prix serrés.",t:"Sur le frais, c'est souvent moins cher que le supermarché."},
 {n:"Costco",k:"courses gros volume couche lessive riz viande",a:"3 avenue de Bréhat, 91140 Villebon-sur-Yvette · 35 route de Paris, 77340 Pontault-Combault",m:"Costco Wholesale Île-de-France",u:"https://www.costco.fr",c:"Courses & hygiène",p:"FHEB",w:"LM",$:1,x:1,d:"Entrepôt américain en Île-de-France : très gros formats (couches, lessive, riz, viande). Carte membre payante.",t:"L'adhésion annuelle n'est rentable que si tu achètes en gros : calcule avant."},
@@ -302,13 +312,18 @@ const mapsUrl=x=>{const b=x.n.replace(/ \(.*\)/,"");return x.m?gm(x.m):gm(b+(st.
 const adr=x=>x.a?`<div class="adr"><b>Adresse</b>${esc(x.a)}</div>`:"";
 const links=(x,short)=>{const web=x.w.includes("L")&&!x.u.includes("google.com/maps"),shop=x.w.includes("M");
 return (web?`<a class="go" href="${esc(x.u)}" target="_blank" rel="noopener">Site →</a>`:"")+(shop?`<a class="go alt" href="${esc(mapsUrl(x))}" target="_blank" rel="noopener">${short?"Magasins":(x.m?"Adresse sur Google Maps":"Adresses des magasins")} →</a>`:"")};
-const card=x=>`<article class="c"><div class="top"><div><div class="cat">${esc(x.c)}</div><h3>${esc(x.n)}</h3></div><button class="st" data-f="${esc(x.n)}" aria-pressed="${favs.includes(x.n)}" aria-label="Favori ${esc(x.n)}">★</button></div>
+const card=x=>`<article class="c" data-n="${esc(x.n)}"><div class="top"><div><div class="cat">${esc(x.c)}</div><h3>${esc(x.n)}</h3></div><button class="st" data-f="${esc(x.n)}" aria-pressed="${favs.includes(x.n)}" aria-label="Favori ${esc(x.n)}">★</button></div>
 <div class="tags"><span class="tg p">${PR[x.$]}</span>${KN.includes(x.n)?'<span class="tg k2">À retenir</span>':""}${x.x?'<span class="tg n">Pépite</span>':""}<span class="tg">${x.w==="LM"?"En ligne + magasin":x.w==="L"?"En ligne":"En magasin"}</span>${[...x.p].map(p=>`<span class="tg">${PROS[p]}</span>`).join("")}</div>
 <p class="d">${esc(x.d)}</p>${hits(x).length?`<p class="hit">Vend : ${hits(x).map(esc).join(", ")}</p>`:""}${st.can==="M"?adr(x):""}<p class="t"><b>Mon astuce :</b> ${esc(x.t)}</p><div class="lk">${links(x,0)}</div></article>`;
 
-const row=x=>`<article class="r"><div><h3>${esc(x.n)}</h3><span class="meta"><b>${PR[x.$]}</b> · ${esc(x.c)} · ${x.w==="LM"?"En ligne + magasin":x.w==="L"?"En ligne":"En magasin"}${x.x?" · Pépite":""}${KN.includes(x.n)?' · <b>À retenir</b>':""}</span></div><p class="d">${esc(x.d)}</p>${hits(x).length?`<p class="hit">Vend : ${hits(x).map(esc).join(", ")}</p>`:""}${st.can==="M"?adr(x):""}<div class="act"><button class="st" data-f="${esc(x.n)}" aria-pressed="${favs.includes(x.n)}" aria-label="Favori ${esc(x.n)}">★</button>${links(x,1)}</div></article>`;
+const row=x=>`<article class="r" data-n="${esc(x.n)}"><div><h3>${esc(x.n)}</h3><span class="meta"><b>${PR[x.$]}</b> · ${esc(x.c)} · ${x.w==="LM"?"En ligne + magasin":x.w==="L"?"En ligne":"En magasin"}${x.x?" · Pépite":""}${KN.includes(x.n)?' · <b>À retenir</b>':""}</span></div><p class="d">${esc(x.d)}</p>${hits(x).length?`<p class="hit">Vend : ${hits(x).map(esc).join(", ")}</p>`:""}${st.can==="M"?adr(x):""}<div class="act"><button class="st" data-f="${esc(x.n)}" aria-pressed="${favs.includes(x.n)}" aria-label="Favori ${esc(x.n)}">★</button>${links(x,1)}</div></article>`;
 const fades=()=>{for(const e of [$("cats"),$("pros"),$("cans")])if(e)e.classList.toggle("fade",e.scrollLeft<e.scrollWidth-e.clientWidth-4)};
-const draw=()=>{const L=list(),g=$("grid"),li=st.view==="liste";g.className=li?"list":"";g.innerHTML=L.map(li?row:card).join("");$("vList").setAttribute("aria-pressed",li);$("vCard").setAttribute("aria-pressed",!li);$("empty").style.display=L.length?"none":"block";$("count").textContent=(st.fav?"Mes favoris":st.cat==="Tout"?"Toutes les adresses":st.cat)+" · "+L.length;$("fav").setAttribute("aria-pressed",st.fav);const act=!!(st.q||st.cat!=="Tout"||st.pro||st.can!=="T"||st.fav);$("reset").disabled=!(act||st.v);$("keepSec").hidden=act;$("calSec").hidden=act;fades()};
+const IDEAS=["poussette","manteau","baskets","lave-linge","vaisselle","livres","jouet","meuble"];
+const ideas=lab=>`<span>${lab}</span>`+IDEAS.map(i=>`<button type="button" data-i="${i}">${i}</button>`).join("");
+const toHash=()=>{const o={q:st.q,v:st.v,cat:st.cat==="Tout"?"":st.cat,pro:st.pro,can:st.can==="T"?"":st.can};const h=Object.entries(o).filter(([k,v])=>v).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){}};
+const fromHash=()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(h.get("q"))st.q=h.get("q");if(h.get("v"))st.v=h.get("v");if(h.get("cat")&&CATS.includes(h.get("cat")))st.cat=h.get("cat");if(h.get("pro")&&PROS[h.get("pro")])st.pro=h.get("pro");if(["L","M"].includes(h.get("can")))st.can=h.get("can")}catch(e){}};
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),2000)};
+const draw=()=>{const L=list(),g=$("grid"),li=st.view==="liste";g.className=li?"list":"";g.innerHTML=L.map(li?row:card).join("");$("vList").setAttribute("aria-pressed",li);$("vCard").setAttribute("aria-pressed",!li);$("empty").style.display=L.length?"none":"block";if(!L.length)$("empty").innerHTML=st.q?`Aucune enseigne trouvée pour « ${esc(st.q)} ».<div class="sug">${ideas("Essaie :")}</div>`:"Aucune adresse ne correspond. Retire un filtre ou touche Réinitialiser.";$("sug").innerHTML=st.q?"":ideas("Idées :");toHash();$("count").textContent=(st.fav?"Mes favoris":st.cat==="Tout"?"Toutes les adresses":st.cat)+" · "+L.length;$("fav").setAttribute("aria-pressed",st.fav);const act=!!(st.q||st.cat!=="Tout"||st.pro||st.can!=="T"||st.fav);$("reset").disabled=!(act||st.v);$("keepSec").hidden=act;$("calSec").hidden=act;fades()};
 
 $("cal").innerHTML=CAL.map(([d,l])=>`<div class="dt"><b>${esc(d)}</b><span>${esc(l)}</span></div>`).join("");
 {const c=$("cal"),w=c.parentElement,pv=$("calPrev"),nx=$("calNext");
@@ -316,17 +331,19 @@ const upd=()=>{const m=c.scrollWidth-c.clientWidth;pv.hidden=c.scrollLeft<4;nx.h
 pv.addEventListener("click",()=>c.scrollBy({left:-c.clientWidth*.8}));nx.addEventListener("click",()=>c.scrollBy({left:c.clientWidth*.8}));
 c.addEventListener("scroll",upd,{passive:true});const cro=new ResizeObserver(upd);cro.observe(c);upd();}
 $("keep").innerHTML=KEEP.map(([n,w])=>`<button class="k" data-n="${esc(n)}"><i>★</i><div><b>${esc(n.replace(/ \(.*\)/,""))}</b><span>${esc(w)}</span></div></button>`).join("");
-$("keep").addEventListener("click",e=>{const b=e.target.closest(".k");if(!b)return;Object.assign(st,{q:b.dataset.n,cat:"Tout",pro:"",can:"T",fav:false});$("q").value=b.dataset.n;drawChips();draw();$("count").scrollIntoView({behavior:"smooth",block:"start"})});
+$("keep").addEventListener("click",e=>{const b=e.target.closest(".k");if(!b)return;Object.assign(st,{q:"",cat:"Tout",pro:"",can:"T",fav:false});$("q").value="";drawChips();draw();const el=[...document.querySelectorAll("#grid [data-n]")].find(a=>a.dataset.n===b.dataset.n);if(el){el.scrollIntoView({behavior:"smooth",block:"center"});el.classList.add("hl");setTimeout(()=>el.classList.remove("hl"),2200)}});
 $("tips").innerHTML=TIPS.map(([a,b])=>`<div class="tp"><b>${esc(a)}</b><p>${esc(b)}</p></div>`).join("");
 
 document.addEventListener("click",e=>{const c=e.target.closest(".chip");if(c){st[c.dataset.k]=c.dataset.v;drawChips();draw();return}
 const f=e.target.closest(".st");if(f){const n=f.dataset.f;favs=favs.includes(n)?favs.filter(v=>v!==n):[...favs,n];saveF();draw()}});
 $("fav").addEventListener("click",()=>{st.fav=!st.fav;draw()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;st.q=b.dataset.i;$("q").value=st.q;draw();$("count").scrollIntoView({behavior:"smooth",block:"start"})});
+$("share").addEventListener("click",async()=>{const url=location.href;try{if(navigator.share){await navigator.share({title:"Acheter malin à Paris",url});return}}catch(e){if(e&&e.name==="AbortError")return}try{await navigator.clipboard.writeText(url);toast("Lien copié")}catch(e){toast(url)}});
 $("reset").addEventListener("click",()=>{Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false});$("q").value="";$("ville").value="";try{localStorage.removeItem("bp-ville")}catch(e){}drawChips();draw();$("q").focus()});
 const setView=v=>{st.view=v;try{localStorage.setItem("bp-vue",v)}catch(e){}draw()};
 $("vList").addEventListener("click",()=>setView("liste"));$("vCard").addEventListener("click",()=>setView("cartes"));
 $("q").addEventListener("input",e=>{st.q=e.target.value.trim();draw()});
-$("ville").value=st.v;
+fromHash();$("q").value=st.q;$("ville").value=st.v;
 $("ville").addEventListener("input",e=>{st.v=e.target.value.trim();try{localStorage.setItem("bp-ville",st.v)}catch(x){}draw()});
 addEventListener("claude:export",e=>e.detail.setRows("#grid",D.map(x=>({"Enseigne":x.n,"Catégorie":x.c,"Prix":PR[x.$],"Canal":x.w==="LM"?"En ligne + magasin":x.w==="L"?"En ligne":"En magasin","Pour":[...x.p].map(p=>PROS[p]).join(", "),"Différence":x.d,"Astuce":x.t,"Adresse":x.a||"Plusieurs magasins","Lien":x.u,"Favori":favs.includes(x.n)?"oui":""}))));
 for(const id of ["cats","pros","cans"])$(id).addEventListener("scroll",fades,{passive:true});
