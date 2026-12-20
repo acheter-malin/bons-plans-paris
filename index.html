@@ -61,6 +61,8 @@ button,input{font:inherit;color:inherit}
 .row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
 .idea{height:34px;padding:0 12px;border-radius:17px;border:1.5px solid rgba(255,255,255,.85);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
 .ghost{height:34px;padding:0 12px;border-radius:17px;border:0;background:#1a1a1a;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+a.home{color:inherit;text-decoration:none;cursor:pointer}
+a.home:hover{opacity:.85}
 .ghost:disabled{opacity:.45;cursor:default}
 .bf{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:17px;background:#fff;color:#1a1a1a;font-weight:700;font-size:14px}
 .bf input{width:64px;border:0;outline:none;background:transparent;font-size:16px;font-weight:700;color:#1a1a1a;-moz-appearance:textfield}
@@ -74,14 +76,14 @@ button,input{font:inherit;color:inherit}
 .fc{height:34px;padding:0 12px;border-radius:17px;border:1.5px solid rgba(255,255,255,.85);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
 .fc[aria-pressed=true]{background:#fff;color:var(--coral);border-color:#fff}
 </style>
-<div class="sticky" id="sticky" aria-hidden="true"><div class="wrap sin"><span class="blk">Acheter malin</span><button class="sq" id="stSearch" type="button" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="stQ">Rechercher…</span></button><button class="sfav" id="stFav" type="button" tabindex="-1">★ <span id="stFavN">0</span></button></div></div>
+<div class="sticky" id="sticky" aria-hidden="true"><div class="wrap sin"><a class="blk home" href="./" tabindex="-1" title="Retour à l'accueil">Acheter malin</a><button class="sq" id="stSearch" type="button" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="stQ">Rechercher…</span></button><button class="sfav" id="stFav" type="button" tabindex="-1">★ <span id="stFavN">0</span></button></div></div>
 <header class="hero">
  <div class="wrap hw">
   <div class="top">
    <span class="kick">Bons plans · Paris</span>
    <button class="pill" id="favBtn" aria-pressed="false" aria-label="Mes favoris">★ <span id="favN">0</span></button>
   </div>
-  <h1 class="blk ht">Acheter malin<br>à Paris</h1>
+  <h1 class="blk ht"><a class="home" href="./" title="Retour à l'accueil">Acheter malin<br>à Paris</a></h1>
   <div class="sbox">
    <label class="field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Un produit, une enseigne…" aria-label="Rechercher un produit ou une enseigne"></label>
    <label class="field"><input id="ville" type="search" placeholder="Ville ou code postal" aria-label="Ville ou code postal" autocomplete="address-level2"><button class="geo" id="geo" type="button" aria-pressed="false" title="Utiliser ma position"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Près de moi</button></label>
@@ -423,6 +425,8 @@ const goSearch=()=>{st.q=$("q").value.trim();st.v=$("ville").value.trim();draw()
 $("go").addEventListener("click",goSearch);
 ["q","ville"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();goSearch()}}));
 ["bmin","bmax"].forEach(id=>$(id).addEventListener("input",()=>{st.lo=Math.max(0,+$("bmin").value||0);st.hi=Math.max(0,+$("bmax").value||0);draw()}));
+const goHome=e=>{e.preventDefault();if(!$("sheet").hidden)closeSheet();Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false,lo:0,hi:0});$("bmin").value="";$("bmax").value="";geo=null;$("geo").setAttribute("aria-pressed","false");$("q").value="";$("ville").value="";$("ville").placeholder="Ville ou code postal";try{localStorage.removeItem("bp-ville")}catch(x){}draw();scrollTo({top:0,behavior:"smooth"})};
+document.querySelectorAll("a.home").forEach(a=>a.addEventListener("click",goHome));
 $("reset").addEventListener("click",()=>{Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false,lo:0,hi:0});$("bmin").value="";$("bmax").value="";geo=null;$("geo").setAttribute("aria-pressed","false");$("q").value="";$("ville").value="";try{localStorage.removeItem("bp-ville")}catch(e){}draw();$("q").focus()});
 const SITE=/^https?:$/.test(location.protocol)&&!/claude\.ai|claudeusercontent/.test(location.hostname)?location.origin+location.pathname.replace(/[^/]*$/,""):"https://acheter-malin-paris.vercel.app/";
 const favText=()=>"Mes bonnes adresses pour acheter malin à Paris :\n"+D.filter(x=>favs.includes(x.n)).map(x=>"- "+x.n+" : "+(x.a?x.a+" — ":"")+x.u).join("\n")+"\n\nTout le guide : "+SITE;
