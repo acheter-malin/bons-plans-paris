@@ -28,7 +28,8 @@ h1,h2,h3{margin:0;line-height:1.05}
 .blk{font-family:"Archivo Black",Archivo,sans-serif;font-weight:400}
 a{color:inherit}
 button,input{font:inherit;color:inherit}
-.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+@media(min-width:960px){.wrap{padding:0 32px}}
 :focus-visible{outline:3px solid #ffb44a;outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -70,18 +71,18 @@ button,input{font:inherit;color:inherit}
 </style>
 <div class="sticky" id="sticky" aria-hidden="true"><div class="wrap sin"><span class="blk">Acheter malin</span><button class="sq" id="stSearch" type="button" tabindex="-1"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span id="stQ">Rechercher…</span></button><button class="sfav" id="stFav" type="button" tabindex="-1">★ <span id="stFavN">0</span></button></div></div>
 <header class="hero">
- <div class="wrap">
+ <div class="wrap hw">
   <div class="top">
    <span class="kick">Bons plans · Paris</span>
    <button class="pill" id="favBtn" aria-pressed="false" aria-label="Mes favoris">★ <span id="favN">0</span></button>
   </div>
-  <h1 class="blk">Acheter malin<br>à Paris</h1>
+  <h1 class="blk ht">Acheter malin<br>à Paris</h1>
   <div class="sbox">
    <label class="field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1a1a1a" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Un produit, une enseigne…" aria-label="Rechercher un produit ou une enseigne"></label>
    <label class="field"><input id="ville" type="search" placeholder="Ville ou code postal" aria-label="Ville ou code postal" autocomplete="address-level2"><button class="geo" id="geo" type="button" aria-pressed="false" title="Utiliser ma position"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Près de moi</button></label>
   </div>
   <div class="row2" id="ideas"></div>
-  <div class="row2">
+  <div class="row2" id="brow">
    <button class="ghost" id="ftog" type="button" aria-expanded="false" aria-controls="filters">Filtres</button>
    <button class="ghost" id="reset" type="button" disabled>Réinitialiser</button>
   </div>
@@ -97,7 +98,8 @@ button,input{font:inherit;color:inherit}
 .home{padding-top:22px;padding-bottom:4px}
 .guide{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:14px;margin-bottom:18px;border:2px dashed var(--coral);flex-wrap:wrap}
 .guide>div{flex:1;min-width:180px;display:flex;flex-direction:column}.guide b{font-size:18px}.guide span{font-size:14px;color:var(--mute)}
-.gx{width:44px;height:44px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--mute)}
+.guide{position:relative;padding-right:52px}
+.gx{position:absolute;top:6px;right:6px;width:44px;height:44px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--mute)}
 .qz{display:flex;flex-direction:column;gap:12px;color:#fff}.qz h3{font-size:26px}.qz .opts{display:flex;flex-direction:column;gap:8px}
 .qz .opts button{height:54px;border-radius:14px;border:2px solid #fff;background:transparent;color:#fff;font-weight:800;font-size:16px;cursor:pointer;text-align:left;padding:0 16px}
 .qz .opts button:hover{background:#fff;color:var(--coral)}.qz small{font-size:13px;color:#ffe3dc}
@@ -124,7 +126,7 @@ button,input{font:inherit;color:inherit}
 </style>
 <section class="wrap home" id="home">
  <div class="guide" id="guideCard" hidden><div><b class="blk">Première visite ?</b><span>3 questions et je te montre les adresses qui te vont.</span></div><button class="btn cor" id="guideGo" type="button">C'est parti</button><button class="gx" id="guideNo" type="button" aria-label="Masquer">✕</button></div>
- <div class="hh"><h2 class="blk">À retenir</h2><span>8 adresses · fais défiler</span></div>
+ <div class="hh"><h2 class="blk">À retenir</h2><span>8 adresses<span class="mob"> · fais défiler</span></span></div>
  <div class="car" id="keep"></div>
  <div class="cats" id="cats" role="group" aria-label="Rayons"></div>
  <div class="dates">
@@ -224,6 +226,63 @@ footer{padding:18px 0 30px;font-size:13px;color:var(--mute)}
 </style>
 <div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shName"><div class="sh" id="shBody"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<style>
+/* ===== responsive ===== */
+@media(max-width:599px){
+ .hero{padding:16px 0 18px}
+ .hero h1{font-size:34px;margin:10px 0 14px}
+ #ideas{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-18px;padding-right:18px;-webkit-mask-image:linear-gradient(to right,#000 85%,transparent);mask-image:linear-gradient(to right,#000 85%,transparent)}
+ #ideas::-webkit-scrollbar{display:none}
+ .idea{flex:none}
+ .hh h2,.rh h2{font-size:20px}
+ .kt{width:150px}
+ .cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .rh{align-items:flex-start}.rh .act{width:100%}.rh .act .btn{flex:1;justify-content:center}
+ .tips{padding:28px 0 32px}
+ .sh{max-height:96vh}
+}
+@media(max-width:370px){
+ .tag{flex-wrap:wrap}.tag .rt{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+ .bt h3{font-size:28px}
+}
+@media(min-width:600px) and (max-width:959px){
+ .kt{width:200px}
+ #grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:960px){
+ .hero{padding:28px 0 32px}
+ .hw{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);column-gap:48px;align-items:end}
+ .mob{display:none}
+ .hw .top{grid-column:1/-1}
+ .hw .ht{grid-column:1;grid-row:2/5;font-size:clamp(48px,4.5vw,64px);align-self:end;margin:0 0 4px}
+ .hw .sbox{grid-column:2;grid-template-columns:minmax(0,1fr);max-width:none;margin-top:18px}
+ .hw #ideas,.hw #brow{grid-column:2}
+ #ftog{display:none}
+ .hw .filters{display:flex;grid-column:1/-1;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.35)}
+ .home{padding-top:30px}
+ #keep{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible}
+ #keep .kt{width:auto;min-height:120px}
+ #keep .kt:hover{transform:translateY(-2px)}
+ .kt,.cb,.tag{transition:transform .15s,background .15s}
+ .cats{grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+ .cb{height:auto;min-height:88px;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px}
+ .cb:hover{transform:translateY(-2px)}
+ .ci{flex-direction:column;align-items:flex-start;gap:6px;font-size:14px}
+ #cal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));overflow:visible}
+ #cal .dt{width:auto}
+ #grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+ .tag:hover{transform:translateY(-2px)}
+ .panel{padding:20px 22px}.pgw{display:grid}
+ #pgroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ .tl{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .sheet{align-items:center;padding:24px}
+ .sh{border-radius:24px;max-height:90vh;padding:18px 18px 0}
+ .acts{border-radius:0 0 24px 24px;margin:16px -18px 0;padding:18px}
+ .sin{height:64px}.sin .blk{font-size:19px}.sq{max-width:560px}
+}
+@media(min-width:960px) and (max-width:1100px){.cats{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+</style>
 
 <script>
 {
