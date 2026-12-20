@@ -62,6 +62,7 @@ button,input{font:inherit;color:inherit}
 .idea{height:34px;padding:0 12px;border-radius:17px;border:1.5px solid rgba(255,255,255,.85);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
 .ghost{height:34px;padding:0 12px;border-radius:17px;border:0;background:#1a1a1a;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 .ghost:disabled{opacity:.45;cursor:default}
+.go{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1a1a1a}
 .filters{display:none;margin-top:12px;gap:14px;flex-wrap:wrap}
 .filters.open{display:flex}
 .fg{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -83,8 +84,9 @@ button,input{font:inherit;color:inherit}
   </div>
   <div class="row2" id="ideas"></div>
   <div class="row2" id="brow">
-   <button class="ghost" id="ftog" type="button" aria-expanded="false" aria-controls="filters">Filtres</button>
+   <button class="ghost go" id="go" type="button"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Rechercher</button>
    <button class="ghost" id="reset" type="button" disabled>Réinitialiser</button>
+   <button class="ghost" id="ftog" type="button" aria-expanded="false" aria-controls="filters">Filtres</button>
   </div>
   <div class="filters" id="filters">
    <div class="fg"><span>Pour</span><span id="pros" class="fg"></span></div>
@@ -412,6 +414,9 @@ $("guideGo").addEventListener("click",()=>{lastFocus=$("guideGo");ask(0)});
 $("guideNo").addEventListener("click",()=>{$("guideCard").hidden=true;try{localStorage.setItem("bp-guide","1")}catch(e){}});
 $("favBtn").addEventListener("click",()=>{st.fav=!st.fav;draw();$("count").scrollIntoView({behavior:"smooth",block:"start"})});
 $("ftog").addEventListener("click",()=>{const o=$("filters").classList.toggle("open");$("ftog").setAttribute("aria-expanded",o)});
+const goSearch=()=>{st.q=$("q").value.trim();st.v=$("ville").value.trim();draw();document.activeElement&&document.activeElement.blur();$("count").scrollIntoView({behavior:"smooth",block:"start"})};
+$("go").addEventListener("click",goSearch);
+["q","ville"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();goSearch()}}));
 $("reset").addEventListener("click",()=>{Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false,max:0});geo=null;$("geo").setAttribute("aria-pressed","false");$("q").value="";$("ville").value="";try{localStorage.removeItem("bp-ville")}catch(e){}draw();$("q").focus()});
 const favText=()=>"Mes bonnes adresses pour acheter malin à Paris :\n"+D.filter(x=>favs.includes(x.n)).map(x=>"- "+x.n+" : "+(x.a?x.a+" — ":"")+x.u).join("\n")+"\n\nTout le guide : https://acheter-malin.github.io/bons-plans-paris/";
 $("copyFav").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(favText());toast("Liste copiée")}catch(e){toast("Copie impossible sur cet appareil")}});
