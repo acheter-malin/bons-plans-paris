@@ -62,6 +62,9 @@ button,input{font:inherit;color:inherit}
 .idea{height:34px;padding:0 12px;border-radius:17px;border:1.5px solid rgba(255,255,255,.85);background:transparent;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
 .ghost{height:34px;padding:0 12px;border-radius:17px;border:0;background:#1a1a1a;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
 .ghost:disabled{opacity:.45;cursor:default}
+.bf{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-radius:17px;background:#fff;color:#1a1a1a;font-weight:700;font-size:14px}
+.bf input{width:64px;border:0;outline:none;background:transparent;font-size:16px;font-weight:700;color:#1a1a1a;-moz-appearance:textfield}
+.bf input::-webkit-inner-spin-button{display:none}
 .bhint{flex-basis:100%;margin:2px 0 0;font-size:13px;line-height:1.4;color:#fff;opacity:.9}
 .go{display:inline-flex;align-items:center;gap:6px;background:#fff;color:#1a1a1a}
 .filters{display:none;margin-top:12px;gap:14px;flex-wrap:wrap}
@@ -92,8 +95,8 @@ button,input{font:inherit;color:inherit}
   <div class="filters" id="filters">
    <div class="fg"><span>Pour</span><span id="pros" class="fg"></span></div>
    <div class="fg"><span>Où</span><span id="cans" class="fg"></span></div>
-   <div class="fg"><span>Budget</span><span id="bud" class="fg"></span></div>
-   <p class="bhint">Très petits prix : friperies, discount, déstockage (souvent moins de 10 € l'article). Petits prix : ajoute les enseignes abordables.</p>
+   <div class="fg"><span>Budget</span><span id="bud" class="fg"><label class="bf">Min <input id="bmin" type="number" inputmode="numeric" min="0" step="1" placeholder="0" aria-label="Budget minimum en euros"> €</label><label class="bf">Max <input id="bmax" type="number" inputmode="numeric" min="0" step="1" placeholder="—" aria-label="Budget maximum en euros"> €</label></span></div>
+   <p class="bhint">Prix par article. Les fourchettes de chaque enseigne sont indicatives.</p>
   </div>
  </div>
 </header>
@@ -300,7 +303,7 @@ let D=[];
 const parseCSV=t=>{const R=[];let row=[],f="",q=false;t=t.replace(/^\ufeff/,"");for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){row.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;row.push(f);f="";if(row.some(v=>v!==""))R.push(row);row=[]}else f+=c}if(f!==""||row.length){row.push(f);if(row.some(v=>v!==""))R.push(row)}return R};
 const PCODE={"femme":"F","homme":"H","enfant":"E","bébé":"B","bebe":"B"};
 const fromCSV=t=>{const R=parseCSV(t),H=R.shift().map(h=>h.trim().toLowerCase()),g=(r,k)=>(r[H.indexOf(k)]||"").trim();
-return R.map(r=>{const can=norm(g(r,"canal"));const o={n:g(r,"nom"),c:g(r,"categorie"),p:g(r,"pour").split(/[,;]/).map(v=>PCODE[norm(v.trim())]||"").join(""),w:can.includes("ligne")&&can.includes("magasin")?"LM":can.includes("ligne")?"L":"M",$:Math.min(3,Math.max(1,(g(r,"prix").match(/€/g)||[]).length||1)),u:g(r,"lien"),d:g(r,"description"),t:g(r,"astuce"),k:g(r,"produits")};
+return R.map(r=>{const can=norm(g(r,"canal"));const o={n:g(r,"nom"),c:g(r,"categorie"),p:g(r,"pour").split(/[,;]/).map(v=>PCODE[norm(v.trim())]||"").join(""),w:can.includes("ligne")&&can.includes("magasin")?"LM":can.includes("ligne")?"L":"M",$:Math.min(3,Math.max(1,(g(r,"prix").match(/€/g)||[]).length||1)),u:g(r,"lien"),d:g(r,"description"),t:g(r,"astuce"),k:g(r,"produits"),lo:+g(r,"prix_min")||0,hi:+g(r,"prix_max")||0};
 if(/^oui/i.test(g(r,"pepite")))o.x=1;if(g(r,"adresse"))o.a=g(r,"adresse");if(g(r,"recherche_maps"))o.m=g(r,"recherche_maps");if(/^https:\/\//.test(g(r,"lien_recherche"))&&g(r,"lien_recherche").includes("{q}"))o.s=g(r,"lien_recherche");if(!o.u&&o.a)o.u=gm(o.n+" "+o.a);return o}).filter(o=>o.n&&o.u)};
 
 const KEEP=[["Vinted","Le réflexe n°1 : vêtements, chaussures et sacs d'occasion pour quelques euros."],["Kiabi","Le plus large choix à petit prix en magasin, pour tous les âges."],["Primark","Les basiques et pyjamas les moins chers, uniquement en magasin."],["Action","Déco, cadeaux, ménage et hygiène à prix cassés, nouveautés chaque semaine."],["Lidl","Courses discount, et arrivages textile et maison chaque semaine."],["Too Good To Go","Paniers d'invendus à environ un tiers du prix, tous les soirs."],["IKEA (enfants)","Le coin « Bonnes affaires » pour meubler son logement à prix cassés."],["iGraal","Du cashback sur chaque achat en ligne, à activer avant de payer."]];
@@ -322,7 +325,7 @@ const ICO={"Vêtements":"M8 4l-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3-2 2h-4z","Chaussur
 const SHORT={"Jouets & cadeaux":"Cadeaux","Courses & hygiène":"Courses","Outlets & ventes privées":"Outlets","Applis & astuces":"Applis"};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let st={cat:"Tout",pro:"",can:"T",q:"",v:"",fav:false,max:0},favs=[],geo=null;
+let st={cat:"Tout",pro:"",can:"T",q:"",v:"",fav:false,lo:0,hi:0},favs=[],geo=null;
 try{st.v=localStorage.getItem("bp-ville")||""}catch(e){}
 try{favs=JSON.parse(localStorage.getItem("bp-favs")||"[]")}catch(e){}
 const saveF=()=>{try{localStorage.setItem("bp-favs",JSON.stringify(favs))}catch(e){}};
@@ -343,8 +346,8 @@ const drawPanel=()=>{const q=st.q;if(!q||st.fav){$("panel").hidden=true;return}$
  $("pq").textContent=q;$("pgroups").innerHTML=PANEL.map(([t,names,extra])=>`<div class="pg"><b>${t}</b><div class="pl">${names.map(n=>D.find(x=>x.n===n)).filter(Boolean).map(x=>`<a href="${esc(sUrl(x,q))}" target="_blank" rel="noopener">${esc(base(x))} ↗</a>`).join("")}${extra.map(([l,f])=>`<a href="${esc(f(q))}" target="_blank" rel="noopener">${l} ↗</a>`).join("")}</div></div>`).join("")};
 const isWeb=x=>x.w.includes("L")&&!x.u.includes("google.com/maps");
 const prim=x=>x.w.includes("M")?{u:mapsUrl(x),l:x.m?"Adresse":"Magasins"}:{u:x.u,l:"Site"};
-const active=()=>!!(st.q||st.cat!=="Tout"||st.pro||st.can!=="T"||st.fav||st.max);
-const list=()=>D.filter(x=>(st.cat==="Tout"||x.c===st.cat)&&(!st.pro||x.p.includes(st.pro))&&(st.can==="T"||x.w.includes(st.can))&&(!st.max||x.$<=st.max)&&(!st.fav||favs.includes(x.n))&&(!st.q||norm(x.n).includes(norm(st.q))||match(x,st.q))).sort((a,b)=>a.$-b.$);
+const active=()=>!!(st.q||st.cat!=="Tout"||st.pro||st.can!=="T"||st.fav||st.lo||st.hi);
+const list=()=>D.filter(x=>(st.cat==="Tout"||x.c===st.cat)&&(!st.pro||x.p.includes(st.pro))&&(st.can==="T"||x.w.includes(st.can))&&(!x.hi||((!st.hi||x.lo<=st.hi)&&(!st.lo||x.hi>=st.lo)))&&(!st.fav||favs.includes(x.n))&&(!st.q||norm(x.n).includes(norm(st.q))||match(x,st.q))).sort((a,b)=>a.$-b.$);
 const canTxt=w=>w==="LM"?"En ligne + magasin":w==="L"?"En ligne":"En magasin";
 
 const tag=x=>{const p=prim(x),h=hits(x);return `<div class="tagw"><article class="tag" data-n="${esc(x.n)}" tabindex="0" role="button" aria-label="Voir la fiche ${esc(x.n)}">
@@ -362,15 +365,15 @@ const draw=()=>{
  $("favN").textContent=favs.length;$("favBtn").setAttribute("aria-pressed",st.fav);
  $("reset").disabled=!(act||st.v||geo);
  $("wa").hidden=$("copyFav").hidden=!(st.fav&&favs.length);$("res").classList.toggle("favm",st.fav);{const P=D.filter(x=>favs.includes(x.n)&&x.m);const R=$("route");R.hidden=!(st.fav&&P.length);if(P.length){const last=P[P.length-1],w=P.slice(0,-1).map(x=>x.m).join("|");R.href="https://www.google.com/maps/dir/?api=1"+(geo?"&origin="+geo.lat+","+geo.lng:"")+"&destination="+encodeURIComponent(last.m)+(w?"&waypoints="+encodeURIComponent(w):"");R.textContent="Itinéraire : "+P.length+(P.length>1?" lieux":" lieu")+" ↗"}}$("stFavN").textContent=favs.length;$("stQ").textContent=st.q||"Rechercher…";
- const nf=(st.pro?1:0)+(st.can!=="T"?1:0)+(st.max?1:0);$("ftog").textContent=nf?"Filtres ("+nf+")":"Filtres";
+ const nf=(st.pro?1:0)+(st.can!=="T"?1:0)+(st.lo||st.hi?1:0);$("ftog").textContent=nf?"Filtres ("+nf+")":"Filtres";
  $("ideas").innerHTML=st.q?"":IDEAS.map(i=>`<button class="idea" data-i="${i}">${i}</button>`).join("");
  drawCats();chipsF();drawPanel();toHash();
 };
 const drawCats=()=>{const n=c=>D.filter(x=>x.c===c).length;$("cats").innerHTML=CATS.slice(1).map(c=>`<button class="cb" data-cat="${esc(c)}" aria-pressed="${st.cat===c}"><span class="ci"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICO[c]||""}"/></svg>${esc(SHORT[c]||c)}</span><em>${n(c)}</em></button>`).join("")};
-const chipsF=()=>{$("pros").innerHTML=[["","Tous"],...Object.entries(PROS)].map(([v,l])=>`<button class="fc" data-k="pro" data-v="${v}" aria-pressed="${st.pro===v}">${l}</button>`).join("");$("cans").innerHTML=Object.entries(CANS).map(([v,l])=>`<button class="fc" data-k="can" data-v="${v}" aria-pressed="${st.can===v}">${l}</button>`).join("");$("bud").innerHTML=[[0,"Tous les prix"],[1,"Très petits prix"],[2,"Petits prix"]].map(([v,l])=>`<button class="fc" data-k="max" data-v="${v}" aria-pressed="${st.max===v}">${l}</button>`).join("")};
+const chipsF=()=>{$("pros").innerHTML=[["","Tous"],...Object.entries(PROS)].map(([v,l])=>`<button class="fc" data-k="pro" data-v="${v}" aria-pressed="${st.pro===v}">${l}</button>`).join("");$("cans").innerHTML=Object.entries(CANS).map(([v,l])=>`<button class="fc" data-k="can" data-v="${v}" aria-pressed="${st.can===v}">${l}</button>`).join("")};
 
-const toHash=()=>{const o={q:st.q,v:st.v,cat:st.cat==="Tout"?"":st.cat,pro:st.pro,can:st.can==="T"?"":st.can,max:st.max||""};const h=Object.entries(o).filter(([k,v])=>v).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){}};
-const fromHash=()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(h.get("q"))st.q=h.get("q");if(h.get("v"))st.v=h.get("v");if(h.get("cat")&&CATS.includes(h.get("cat")))st.cat=h.get("cat");if(h.get("pro")&&PROS[h.get("pro")])st.pro=h.get("pro");if(["L","M"].includes(h.get("can")))st.can=h.get("can");if(["1","2"].includes(h.get("max")))st.max=+h.get("max")}catch(e){}};
+const toHash=()=>{const o={q:st.q,v:st.v,cat:st.cat==="Tout"?"":st.cat,pro:st.pro,can:st.can==="T"?"":st.can,min:st.lo||"",max:st.hi||""};const h=Object.entries(o).filter(([k,v])=>v).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){}};
+const fromHash=()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(h.get("q"))st.q=h.get("q");if(h.get("v"))st.v=h.get("v");if(h.get("cat")&&CATS.includes(h.get("cat")))st.cat=h.get("cat");if(h.get("pro")&&PROS[h.get("pro")])st.pro=h.get("pro");if(["L","M"].includes(h.get("can")))st.can=h.get("can");if(+h.get("min")>0)st.lo=+h.get("min");if(+h.get("max")>0)st.hi=+h.get("max")}catch(e){}};
 
 /* fiche */
 let lastFocus=null;
@@ -378,7 +381,7 @@ const openSheet=n=>{const x=D.find(y=>y.n===n);if(!x)return;lastFocus=document.a
  const k=(x.k||"").split(" ").filter(Boolean).slice(0,10).join(" · ");
  $("shBody").innerHTML=`<div class="shtop"><button class="rd" id="shClose" aria-label="Fermer">✕</button><span>${esc(SHORT[x.c]||x.c)}${i>=0?" · "+(i+1)+" sur "+L:""}</span><button class="rd" id="shFav" aria-pressed="${fav}" aria-label="${fav?"Retirer des favoris":"Ajouter aux favoris"}">★</button></div>
 <div class="big"><div class="bt"><h3 class="blk" id="shName">${esc(x.n)}</h3><span class="pr blk">${PR[x.$]}</span></div>
-<div class="chipsm">${KN.includes(x.n)?'<span class="k">À retenir</span>':""}${x.x?'<span class="k">Pépite</span>':""}<span>${canTxt(x.w)}</span><span>${[...x.p].map(c=>PROS[c]).join(" · ")}</span></div>
+<div class="chipsm">${KN.includes(x.n)?'<span class="k">À retenir</span>':""}${x.x?'<span class="k">Pépite</span>':""}<span>${canTxt(x.w)}</span>${x.hi?`<span>${x.lo}–${x.hi} € / article</span>`:""}<span>${[...x.p].map(c=>PROS[c]).join(" · ")}</span></div>
 <p>${esc(x.d)}</p>${x.a?`<p class="adrs">${esc(x.a)}</p>`:""}${k?`<div class="vend"><b>VEND</b>${esc(k)}</div>`:""}<div class="tip">${esc(x.t)}</div></div>
 <div class="acts">${x.w.includes("M")?`<a class="p" href="${esc(mapsUrl(x))}" target="_blank" rel="noopener">${x.m?"Voir l'adresse sur Maps":"Magasins "+esc(geo?"près de moi":st.v?"près de "+st.v:"à Paris")}<span>→</span></a>`:""}${isWeb(x)&&st.q?`<a class="p" href="${esc(sUrl(x,st.q))}" target="_blank" rel="noopener">Voir « ${esc(st.q)} » chez ${esc(base(x))}<span>↗</span></a>`:""}${isWeb(x)?`<a class="${x.w.includes("M")||st.q?"s":"p"}" href="${esc(x.u)}" target="_blank" rel="noopener">Aller sur le site<span>→</span></a>`:""}<small>Les magasins s'ouvrent dans Google Maps, adresses et horaires à jour.</small></div>`;
  $("sheet").hidden=false;document.body.style.overflow="hidden";$("shClose").focus();
@@ -401,7 +404,7 @@ document.addEventListener("click",e=>{
  const t=e.target.closest(".tag");if(t){openSheet(t.dataset.n);return}
  const i=e.target.closest("[data-i]");if(i){st.q=i.dataset.i;$("q").value=st.q;draw();$("count").scrollIntoView({behavior:"smooth",block:"start"});return}
  const c=e.target.closest("[data-cat]");if(c){st.cat=c.dataset.cat;draw();$("count").scrollIntoView({behavior:"smooth",block:"start"});return}
- const f=e.target.closest(".fc");if(f){st[f.dataset.k]=f.dataset.k==="max"?+f.dataset.v:f.dataset.v;draw();return}
+ const f=e.target.closest(".fc");if(f){st[f.dataset.k]=f.dataset.v;draw();return}
  const k=e.target.closest(".kt");if(k){openSheet(k.dataset.n)}
 });
 $("grid").addEventListener("keydown",e=>{const t=e.target.closest(".tag");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSheet(t.dataset.n)}});
@@ -419,7 +422,8 @@ $("ftog").addEventListener("click",()=>{const o=$("filters").classList.toggle("o
 const goSearch=()=>{st.q=$("q").value.trim();st.v=$("ville").value.trim();draw();document.activeElement&&document.activeElement.blur();$("count").scrollIntoView({behavior:"smooth",block:"start"})};
 $("go").addEventListener("click",goSearch);
 ["q","ville"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();goSearch()}}));
-$("reset").addEventListener("click",()=>{Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false,max:0});geo=null;$("geo").setAttribute("aria-pressed","false");$("q").value="";$("ville").value="";try{localStorage.removeItem("bp-ville")}catch(e){}draw();$("q").focus()});
+["bmin","bmax"].forEach(id=>$(id).addEventListener("input",()=>{st.lo=Math.max(0,+$("bmin").value||0);st.hi=Math.max(0,+$("bmax").value||0);draw()}));
+$("reset").addEventListener("click",()=>{Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false,lo:0,hi:0});$("bmin").value="";$("bmax").value="";geo=null;$("geo").setAttribute("aria-pressed","false");$("q").value="";$("ville").value="";try{localStorage.removeItem("bp-ville")}catch(e){}draw();$("q").focus()});
 const favText=()=>"Mes bonnes adresses pour acheter malin à Paris :\n"+D.filter(x=>favs.includes(x.n)).map(x=>"- "+x.n+" : "+(x.a?x.a+" — ":"")+x.u).join("\n")+"\n\nTout le guide : https://acheter-malin.github.io/bons-plans-paris/";
 $("copyFav").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(favText());toast("Liste copiée")}catch(e){toast("Copie impossible sur cet appareil")}});
 $("wa").addEventListener("click",()=>{window.open("https://wa.me/?text="+encodeURIComponent(favText()),"_blank","noopener")});
@@ -434,7 +438,7 @@ $("tips").innerHTML=TIPS.map(([a,b])=>`<div class="tp"><b>${esc(a)}</b><p>${esc(
 $("stSearch").addEventListener("click",()=>{scrollTo({top:0,behavior:"smooth"});setTimeout(()=>$("q").focus(),350)});
 $("stFav").addEventListener("click",()=>$("favBtn").click());
 if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
-fromHash();$("q").value=st.q;$("ville").value=st.v;
+fromHash();$("q").value=st.q;$("ville").value=st.v;if(st.lo)$("bmin").value=st.lo;if(st.hi)$("bmax").value=st.hi;
 $("grid").innerHTML='<div class="sk" aria-hidden="true"></div>'.repeat(6)+'<span class="note" role="status">Chargement des adresses…</span>';
 fetch("enseignes.csv",{cache:"no-cache"}).then(x=>{if(!x.ok)throw 0;return x.text()}).then(t=>{D=fromCSV(t)}).catch(()=>{$("grid").innerHTML='<p class="note">Impossible de charger la liste des adresses. Recharge la page.</p>'}).then(()=>{if(D.length){draw();if(st.q||st.cat!=="Tout")$("count").scrollIntoView({block:"start"})}});
 

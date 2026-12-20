@@ -27,5 +27,7 @@ Mets entre guillemets toute valeur qui contient une virgule, par exemple `"Femme
 | description | Ce qui distingue l'enseigne | Prix très bas pour tous les âges. |
 | astuce | Conseil pratique | Prends la carte fidélité gratuite. |
 | lien_recherche | Adresse de la page de résultats de l'enseigne, avec {q} à la place du mot cherché. Laisser vide si inconnue : le site passe alors par Google | https://www.vinted.fr/catalog?search_text={q} |
+| prix_min | Prix indicatif d'un article bon marché dans l'enseigne, en euros (nombre seul). Vide = toujours affichée | 3 |
+| prix_max | Prix indicatif d'un article cher dans l'enseigne, en euros. Sert au filtre Budget min / max | 60 |
 
 Catégories possibles : Vêtements, Chaussures, Bébé, Jouets & cadeaux, Maison, Courses & hygiène, Seconde main, Outlets & ventes privées, Applis & astuces.
