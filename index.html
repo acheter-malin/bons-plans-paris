@@ -14,6 +14,8 @@
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#d93b20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23d93b20'/%3E%3Ccircle cx='16' cy='32' r='5' fill='%23fff'/%3E%3Ctext x='26' y='44' font-family='Arial' font-weight='900' font-size='32' fill='%23fff'%3E%E2%82%AC%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Archivo+Black&display=swap" rel="stylesheet">
@@ -86,12 +88,19 @@ button,input{font:inherit;color:inherit}
   <div class="filters" id="filters">
    <div class="fg"><span>Pour</span><span id="pros" class="fg"></span></div>
    <div class="fg"><span>Où</span><span id="cans" class="fg"></span></div>
+   <div class="fg"><span>Budget</span><span id="bud" class="fg"></span></div>
   </div>
  </div>
 </header>
 
 <style>
 .home{padding-top:22px;padding-bottom:4px}
+.guide{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:14px;margin-bottom:18px;border:2px dashed var(--coral);flex-wrap:wrap}
+.guide>div{flex:1;min-width:180px;display:flex;flex-direction:column}.guide b{font-size:18px}.guide span{font-size:14px;color:var(--mute)}
+.gx{width:44px;height:44px;border:0;background:transparent;font-size:18px;cursor:pointer;color:var(--mute)}
+.qz{display:flex;flex-direction:column;gap:12px;color:#fff}.qz h3{font-size:26px}.qz .opts{display:flex;flex-direction:column;gap:8px}
+.qz .opts button{height:54px;border-radius:14px;border:2px solid #fff;background:transparent;color:#fff;font-weight:800;font-size:16px;cursor:pointer;text-align:left;padding:0 16px}
+.qz .opts button:hover{background:#fff;color:var(--coral)}.qz small{font-size:13px;color:#ffe3dc}
 .hh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
 .hh h2{font-size:22px}
 .hh span{font-size:13px;color:var(--mute)}
@@ -114,6 +123,7 @@ button,input{font:inherit;color:inherit}
 .dt a{font-size:13px;font-weight:700;color:var(--red);text-decoration:none;margin-top:auto}
 </style>
 <section class="wrap home" id="home">
+ <div class="guide" id="guideCard" hidden><div><b class="blk">Première visite ?</b><span>3 questions et je te montre les adresses qui te vont.</span></div><button class="btn cor" id="guideGo" type="button">C'est parti</button><button class="gx" id="guideNo" type="button" aria-label="Masquer">✕</button></div>
  <div class="hh"><h2 class="blk">À retenir</h2><span>8 adresses · fais défiler</span></div>
  <div class="car" id="keep"></div>
  <div class="cats" id="cats" role="group" aria-label="Rayons"></div>
@@ -151,6 +161,11 @@ button,input{font:inherit;color:inherit}
 .sk{height:86px;border-radius:0 14px 14px 0;clip-path:polygon(18px 0,100% 0,100% 100%,18px 100%,0 50%);background:linear-gradient(90deg,var(--card),var(--line),var(--card));background-size:200% 100%;animation:sk 1.2s linear infinite}
 @keyframes sk{to{background-position:-200% 0}}
 #empty{padding:24px 4px;color:var(--mute)}
+.panel{background:#1a1a1a;color:#fff;border-radius:18px;padding:16px;margin-bottom:14px}
+.panel h3{font-size:19px;margin-bottom:4px}.panel p{margin:0 0 10px;font-size:13px;color:#d9c7c2}
+.pg{margin-top:10px}.pg b{font-size:12px;color:#ff8a72;display:block;margin-bottom:6px}
+.pl{display:flex;flex-wrap:wrap;gap:6px}.pl a{height:36px;padding:0 12px;border-radius:18px;background:#fff;color:#1a1a1a;text-decoration:none;font-weight:700;font-size:14px;display:inline-flex;align-items:center}
+.pl a:hover{background:#ffe3dc}
 .note{font-size:13px;color:var(--mute);margin:0 0 12px}
 </style>
 <main class="wrap res" id="res">
@@ -160,8 +175,10 @@ button,input{font:inherit;color:inherit}
    <button class="btn" id="share" type="button">Partager</button>
    <button class="btn cor" id="wa" type="button" hidden>Envoyer sur WhatsApp</button>
    <button class="btn" id="copyFav" type="button" hidden>Copier ma liste</button>
+   <a class="btn" id="route" hidden target="_blank" rel="noopener">Itinéraire shopping ↗</a>
   </div>
  </div>
+ <section class="panel" id="panel" hidden aria-label="Chercher partout"><h3 class="blk">Chercher « <span id="pq"></span> » partout</h3><p>Chaque lien ouvre directement les résultats sur le site.</p><div id="pgroups"></div></section>
  <p class="note" id="where"></p>
  <div id="grid"></div>
  <div id="empty" hidden></div>
@@ -221,7 +238,7 @@ const parseCSV=t=>{const R=[];let row=[],f="",q=false;t=t.replace(/^\ufeff/,"");
 const PCODE={"femme":"F","homme":"H","enfant":"E","bébé":"B","bebe":"B"};
 const fromCSV=t=>{const R=parseCSV(t),H=R.shift().map(h=>h.trim().toLowerCase()),g=(r,k)=>(r[H.indexOf(k)]||"").trim();
 return R.map(r=>{const can=norm(g(r,"canal"));const o={n:g(r,"nom"),c:g(r,"categorie"),p:g(r,"pour").split(/[,;]/).map(v=>PCODE[norm(v.trim())]||"").join(""),w:can.includes("ligne")&&can.includes("magasin")?"LM":can.includes("ligne")?"L":"M",$:Math.min(3,Math.max(1,(g(r,"prix").match(/€/g)||[]).length||1)),u:g(r,"lien"),d:g(r,"description"),t:g(r,"astuce"),k:g(r,"produits")};
-if(/^oui/i.test(g(r,"pepite")))o.x=1;if(g(r,"adresse"))o.a=g(r,"adresse");if(g(r,"recherche_maps"))o.m=g(r,"recherche_maps");if(!o.u&&o.a)o.u=gm(o.n+" "+o.a);return o}).filter(o=>o.n&&o.u)};
+if(/^oui/i.test(g(r,"pepite")))o.x=1;if(g(r,"adresse"))o.a=g(r,"adresse");if(g(r,"recherche_maps"))o.m=g(r,"recherche_maps");if(/^https:\/\//.test(g(r,"lien_recherche"))&&g(r,"lien_recherche").includes("{q}"))o.s=g(r,"lien_recherche");if(!o.u&&o.a)o.u=gm(o.n+" "+o.a);return o}).filter(o=>o.n&&o.u)};
 
 const KEEP=[["Vinted","Le réflexe n°1 : vêtements, chaussures et sacs d'occasion pour quelques euros."],["Kiabi","Le plus large choix à petit prix en magasin, pour tous les âges."],["Primark","Les basiques et pyjamas les moins chers, uniquement en magasin."],["Action","Déco, cadeaux, ménage et hygiène à prix cassés, nouveautés chaque semaine."],["Lidl","Courses discount, et arrivages textile et maison chaque semaine."],["Too Good To Go","Paniers d'invendus à environ un tiers du prix, tous les soirs."],["IKEA (enfants)","Le coin « Bonnes affaires » pour meubler son logement à prix cassés."],["iGraal","Du cashback sur chaque achat en ligne, à activer avant de payer."]];
 const KN=KEEP.map(k=>k[0]);
@@ -242,7 +259,7 @@ const ICO={"Vêtements":"M8 4l-4 3 2 3 2-1v11h8V9l2 1 2-3-4-3-2 2h-4z","Chaussur
 const SHORT={"Jouets & cadeaux":"Cadeaux","Courses & hygiène":"Courses","Outlets & ventes privées":"Outlets","Applis & astuces":"Applis"};
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let st={cat:"Tout",pro:"",can:"T",q:"",v:"",fav:false},favs=[],geo=null;
+let st={cat:"Tout",pro:"",can:"T",q:"",v:"",fav:false,max:0},favs=[],geo=null;
 try{st.v=localStorage.getItem("bp-ville")||""}catch(e){}
 try{favs=JSON.parse(localStorage.getItem("bp-favs")||"[]")}catch(e){}
 const saveF=()=>{try{localStorage.setItem("bp-favs",JSON.stringify(favs))}catch(e){}};
@@ -257,10 +274,14 @@ const hits=x=>{if(!st.q)return[];const ws=words(st.q);return[...new Set((x.k||""
 const base=x=>x.n.replace(/ \(.*\)/,"");
 const near=()=>geo?"Près de moi":(st.v?"Près de "+st.v:"À Paris");
 const mapsUrl=x=>{if(x.m)return gm(x.m);if(geo)return "https://www.google.com/maps/search/"+encodeURIComponent(base(x))+"/@"+geo.lat.toFixed(5)+","+geo.lng.toFixed(5)+",14z";return gm(base(x)+(st.v?" près de "+st.v:" Paris"))};
+const sUrl=(x,q)=>{if(x.s)return x.s.replace("{q}",encodeURIComponent(q));let h="";try{h=new URL(x.u).hostname.replace(/^www\d?\./,"")}catch(e){return null}return "https://www.google.com/search?q="+encodeURIComponent("site:"+h+" "+q)};
+const PANEL=[["Neuf",["Decathlon","Lidl","IKEA (enfants)","Back Market"],[["Google Shopping",q=>"https://www.google.com/search?tbm=shop&q="+encodeURIComponent(q)]]],["D'occasion",["Vinted","Leboncoin"],[["Label Emmaüs",q=>"https://www.google.com/search?q="+encodeURIComponent("site:label-emmaus.co "+q)]]],["Comparer les prix",["Idealo","Dealabs"],[]]];
+const drawPanel=()=>{const q=st.q;if(!q||st.fav){$("panel").hidden=true;return}$("panel").hidden=false;
+ $("pq").textContent=q;$("pgroups").innerHTML=PANEL.map(([t,names,extra])=>`<div class="pg"><b>${t}</b><div class="pl">${names.map(n=>D.find(x=>x.n===n)).filter(Boolean).map(x=>`<a href="${esc(sUrl(x,q))}" target="_blank" rel="noopener">${esc(base(x))} ↗</a>`).join("")}${extra.map(([l,f])=>`<a href="${esc(f(q))}" target="_blank" rel="noopener">${l} ↗</a>`).join("")}</div></div>`).join("")};
 const isWeb=x=>x.w.includes("L")&&!x.u.includes("google.com/maps");
 const prim=x=>x.w.includes("M")?{u:mapsUrl(x),l:x.m?"Adresse":"Magasins"}:{u:x.u,l:"Site"};
-const active=()=>!!(st.q||st.cat!=="Tout"||st.pro||st.can!=="T"||st.fav);
-const list=()=>D.filter(x=>(st.cat==="Tout"||x.c===st.cat)&&(!st.pro||x.p.includes(st.pro))&&(st.can==="T"||x.w.includes(st.can))&&(!st.fav||favs.includes(x.n))&&(!st.q||norm(x.n).includes(norm(st.q))||match(x,st.q))).sort((a,b)=>a.$-b.$);
+const active=()=>!!(st.q||st.cat!=="Tout"||st.pro||st.can!=="T"||st.fav||st.max);
+const list=()=>D.filter(x=>(st.cat==="Tout"||x.c===st.cat)&&(!st.pro||x.p.includes(st.pro))&&(st.can==="T"||x.w.includes(st.can))&&(!st.max||x.$<=st.max)&&(!st.fav||favs.includes(x.n))&&(!st.q||norm(x.n).includes(norm(st.q))||match(x,st.q))).sort((a,b)=>a.$-b.$);
 const canTxt=w=>w==="LM"?"En ligne + magasin":w==="L"?"En ligne":"En magasin";
 
 const tag=x=>{const p=prim(x),h=hits(x);return `<div class="tagw"><article class="tag" data-n="${esc(x.n)}" tabindex="0" role="button" aria-label="Voir la fiche ${esc(x.n)}">
@@ -277,16 +298,16 @@ const draw=()=>{
  $("where").textContent="Du moins cher au plus cher · Magasins : "+near();
  $("favN").textContent=favs.length;$("favBtn").setAttribute("aria-pressed",st.fav);
  $("reset").disabled=!(act||st.v||geo);
- $("wa").hidden=$("copyFav").hidden=!(st.fav&&favs.length);$("res").classList.toggle("favm",st.fav);$("stFavN").textContent=favs.length;$("stQ").textContent=st.q||"Rechercher…";
- const nf=(st.pro?1:0)+(st.can!=="T"?1:0);$("ftog").textContent=nf?"Filtres ("+nf+")":"Filtres";
+ $("wa").hidden=$("copyFav").hidden=!(st.fav&&favs.length);$("res").classList.toggle("favm",st.fav);{const P=D.filter(x=>favs.includes(x.n)&&x.m);const R=$("route");R.hidden=!(st.fav&&P.length);if(P.length){const last=P[P.length-1],w=P.slice(0,-1).map(x=>x.m).join("|");R.href="https://www.google.com/maps/dir/?api=1"+(geo?"&origin="+geo.lat+","+geo.lng:"")+"&destination="+encodeURIComponent(last.m)+(w?"&waypoints="+encodeURIComponent(w):"");R.textContent="Itinéraire : "+P.length+(P.length>1?" lieux":" lieu")+" ↗"}}$("stFavN").textContent=favs.length;$("stQ").textContent=st.q||"Rechercher…";
+ const nf=(st.pro?1:0)+(st.can!=="T"?1:0)+(st.max?1:0);$("ftog").textContent=nf?"Filtres ("+nf+")":"Filtres";
  $("ideas").innerHTML=st.q?"":IDEAS.map(i=>`<button class="idea" data-i="${i}">${i}</button>`).join("");
- drawCats();chipsF();toHash();
+ drawCats();chipsF();drawPanel();toHash();
 };
 const drawCats=()=>{const n=c=>D.filter(x=>x.c===c).length;$("cats").innerHTML=CATS.slice(1).map(c=>`<button class="cb" data-cat="${esc(c)}" aria-pressed="${st.cat===c}"><span class="ci"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICO[c]||""}"/></svg>${esc(SHORT[c]||c)}</span><em>${n(c)}</em></button>`).join("")};
-const chipsF=()=>{$("pros").innerHTML=[["","Tous"],...Object.entries(PROS)].map(([v,l])=>`<button class="fc" data-k="pro" data-v="${v}" aria-pressed="${st.pro===v}">${l}</button>`).join("");$("cans").innerHTML=Object.entries(CANS).map(([v,l])=>`<button class="fc" data-k="can" data-v="${v}" aria-pressed="${st.can===v}">${l}</button>`).join("")};
+const chipsF=()=>{$("pros").innerHTML=[["","Tous"],...Object.entries(PROS)].map(([v,l])=>`<button class="fc" data-k="pro" data-v="${v}" aria-pressed="${st.pro===v}">${l}</button>`).join("");$("cans").innerHTML=Object.entries(CANS).map(([v,l])=>`<button class="fc" data-k="can" data-v="${v}" aria-pressed="${st.can===v}">${l}</button>`).join("");$("bud").innerHTML=[[0,"Tous"],[1,"€ seulement"],[2,"€ et €€"]].map(([v,l])=>`<button class="fc" data-k="max" data-v="${v}" aria-pressed="${st.max===v}">${l}</button>`).join("")};
 
-const toHash=()=>{const o={q:st.q,v:st.v,cat:st.cat==="Tout"?"":st.cat,pro:st.pro,can:st.can==="T"?"":st.can};const h=Object.entries(o).filter(([k,v])=>v).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){}};
-const fromHash=()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(h.get("q"))st.q=h.get("q");if(h.get("v"))st.v=h.get("v");if(h.get("cat")&&CATS.includes(h.get("cat")))st.cat=h.get("cat");if(h.get("pro")&&PROS[h.get("pro")])st.pro=h.get("pro");if(["L","M"].includes(h.get("can")))st.can=h.get("can")}catch(e){}};
+const toHash=()=>{const o={q:st.q,v:st.v,cat:st.cat==="Tout"?"":st.cat,pro:st.pro,can:st.can==="T"?"":st.can,max:st.max||""};const h=Object.entries(o).filter(([k,v])=>v).map(([k,v])=>k+"="+encodeURIComponent(v)).join("&");try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){}};
+const fromHash=()=>{try{const h=new URLSearchParams(location.hash.slice(1));if(h.get("q"))st.q=h.get("q");if(h.get("v"))st.v=h.get("v");if(h.get("cat")&&CATS.includes(h.get("cat")))st.cat=h.get("cat");if(h.get("pro")&&PROS[h.get("pro")])st.pro=h.get("pro");if(["L","M"].includes(h.get("can")))st.can=h.get("can");if(["1","2"].includes(h.get("max")))st.max=+h.get("max")}catch(e){}};
 
 /* fiche */
 let lastFocus=null;
@@ -296,10 +317,17 @@ const openSheet=n=>{const x=D.find(y=>y.n===n);if(!x)return;lastFocus=document.a
 <div class="big"><div class="bt"><h3 class="blk" id="shName">${esc(x.n)}</h3><span class="pr blk">${PR[x.$]}</span></div>
 <div class="chipsm">${KN.includes(x.n)?'<span class="k">À retenir</span>':""}${x.x?'<span class="k">Pépite</span>':""}<span>${canTxt(x.w)}</span><span>${[...x.p].map(c=>PROS[c]).join(" · ")}</span></div>
 <p>${esc(x.d)}</p>${x.a?`<p class="adrs">${esc(x.a)}</p>`:""}${k?`<div class="vend"><b>VEND</b>${esc(k)}</div>`:""}<div class="tip">${esc(x.t)}</div></div>
-<div class="acts">${x.w.includes("M")?`<a class="p" href="${esc(mapsUrl(x))}" target="_blank" rel="noopener">${x.m?"Voir l'adresse sur Maps":"Magasins "+esc(geo?"près de moi":st.v?"près de "+st.v:"à Paris")}<span>→</span></a>`:""}${isWeb(x)?`<a class="${x.w.includes("M")?"s":"p"}" href="${esc(x.u)}" target="_blank" rel="noopener">Aller sur le site<span>→</span></a>`:""}<small>Les magasins s'ouvrent dans Google Maps, adresses et horaires à jour.</small></div>`;
+<div class="acts">${x.w.includes("M")?`<a class="p" href="${esc(mapsUrl(x))}" target="_blank" rel="noopener">${x.m?"Voir l'adresse sur Maps":"Magasins "+esc(geo?"près de moi":st.v?"près de "+st.v:"à Paris")}<span>→</span></a>`:""}${isWeb(x)&&st.q?`<a class="p" href="${esc(sUrl(x,st.q))}" target="_blank" rel="noopener">Voir « ${esc(st.q)} » chez ${esc(base(x))}<span>↗</span></a>`:""}${isWeb(x)?`<a class="${x.w.includes("M")||st.q?"s":"p"}" href="${esc(x.u)}" target="_blank" rel="noopener">Aller sur le site<span>→</span></a>`:""}<small>Les magasins s'ouvrent dans Google Maps, adresses et horaires à jour.</small></div>`;
  $("sheet").hidden=false;document.body.style.overflow="hidden";$("shClose").focus();
  $("shClose").onclick=closeSheet;$("shFav").onclick=()=>{favs=favs.includes(x.n)?favs.filter(v=>v!==x.n):[...favs,x.n];saveF();const f=favs.includes(x.n);$("shFav").setAttribute("aria-pressed",f);$("shFav").setAttribute("aria-label",f?"Retirer des favoris":"Ajouter aux favoris");toast(f?"Ajouté aux favoris":"Retiré des favoris");draw()};
 };
+const Q=[["Pour qui fais-tu tes achats ?","pro",[["","Pour tout le monde"],["F","Pour moi (femme)"],["H","Pour un homme"],["E","Pour un enfant"],["B","Pour un bébé"]]],["Tu préfères acheter…","can",[["T","Les deux"],["M","En magasin"],["L","En ligne"]]],["Ton budget ?","max",[[0,"Peu importe"],[1,"Le moins cher possible"],[2,"Petits et moyens prix"]]]];
+const ask=i=>{if(i>=Q.length){closeSheet();try{localStorage.setItem("bp-guide","1")}catch(e){}$("guideCard").hidden=true;draw();toast(list().length+" adresses pour toi");$("count").scrollIntoView({behavior:"smooth",block:"start"});return}
+ const [t,k,o]=Q[i];lastFocus=lastFocus||document.activeElement;
+ $("shBody").innerHTML=`<div class="shtop"><button class="rd" id="shClose" aria-label="Fermer">✕</button><span>Question ${i+1} sur 3</span><span style="width:44px"></span></div><div class="qz" style="padding:6px 4px 26px"><h3 class="blk" id="shName">${t}</h3><div class="opts">${o.map(([v,l])=>`<button data-qv="${v}">${l}</button>`).join("")}</div><small>Tu pourras tout changer avec le bouton Filtres.</small></div>`;
+ $("sheet").hidden=false;document.body.style.overflow="hidden";$("shClose").onclick=closeSheet;
+ for(const b of $("shBody").querySelectorAll("[data-qv]"))b.onclick=()=>{st[k]=k==="max"?+b.dataset.qv:b.dataset.qv;ask(i+1)};
+ $("shBody").querySelector("[data-qv]").focus()};
 const closeSheet=()=>{$("sheet").hidden=true;document.body.style.overflow="";if(lastFocus)lastFocus.focus()};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
 addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("sheet").hidden)closeSheet()});
@@ -310,7 +338,7 @@ document.addEventListener("click",e=>{
  const t=e.target.closest(".tag");if(t){openSheet(t.dataset.n);return}
  const i=e.target.closest("[data-i]");if(i){st.q=i.dataset.i;$("q").value=st.q;draw();$("count").scrollIntoView({behavior:"smooth",block:"start"});return}
  const c=e.target.closest("[data-cat]");if(c){st.cat=c.dataset.cat;draw();$("count").scrollIntoView({behavior:"smooth",block:"start"});return}
- const f=e.target.closest(".fc");if(f){st[f.dataset.k]=f.dataset.v;draw();return}
+ const f=e.target.closest(".fc");if(f){st[f.dataset.k]=f.dataset.k==="max"?+f.dataset.v:f.dataset.v;draw();return}
  const k=e.target.closest(".kt");if(k){openSheet(k.dataset.n)}
 });
 $("grid").addEventListener("keydown",e=>{const t=e.target.closest(".tag");if(t&&(e.key==="Enter"||e.key===" ")){e.preventDefault();openSheet(t.dataset.n)}});
@@ -320,9 +348,12 @@ $("geo").addEventListener("click",()=>{if(geo){geo=null;$("geo").setAttribute("a
  if(!navigator.geolocation){toast("Position indisponible sur cet appareil");return}
  toast("Recherche de ta position…");
  navigator.geolocation.getCurrentPosition(p=>{geo={lat:p.coords.latitude,lng:p.coords.longitude};st.v="";$("ville").value="";$("ville").placeholder="Ma position";$("geo").setAttribute("aria-pressed","true");toast("Liens Magasins autour de toi");draw()},()=>toast("Position refusée : tape ta ville"),{timeout:10000,maximumAge:300000})});
+try{$("guideCard").hidden=!!localStorage.getItem("bp-guide")}catch(e){$("guideCard").hidden=false}
+$("guideGo").addEventListener("click",()=>{lastFocus=$("guideGo");ask(0)});
+$("guideNo").addEventListener("click",()=>{$("guideCard").hidden=true;try{localStorage.setItem("bp-guide","1")}catch(e){}});
 $("favBtn").addEventListener("click",()=>{st.fav=!st.fav;draw();$("count").scrollIntoView({behavior:"smooth",block:"start"})});
 $("ftog").addEventListener("click",()=>{const o=$("filters").classList.toggle("open");$("ftog").setAttribute("aria-expanded",o)});
-$("reset").addEventListener("click",()=>{Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false});geo=null;$("geo").setAttribute("aria-pressed","false");$("q").value="";$("ville").value="";try{localStorage.removeItem("bp-ville")}catch(e){}draw();$("q").focus()});
+$("reset").addEventListener("click",()=>{Object.assign(st,{q:"",v:"",cat:"Tout",pro:"",can:"T",fav:false,max:0});geo=null;$("geo").setAttribute("aria-pressed","false");$("q").value="";$("ville").value="";try{localStorage.removeItem("bp-ville")}catch(e){}draw();$("q").focus()});
 const favText=()=>"Mes bonnes adresses pour acheter malin à Paris :\n"+D.filter(x=>favs.includes(x.n)).map(x=>"- "+x.n+" : "+(x.a?x.a+" — ":"")+x.u).join("\n")+"\n\nTout le guide : https://aina-ny.github.io/bons-plans-paris/";
 $("copyFav").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(favText());toast("Liste copiée")}catch(e){toast("Copie impossible sur cet appareil")}});
 $("wa").addEventListener("click",()=>{window.open("https://wa.me/?text="+encodeURIComponent(favText()),"_blank","noopener")});
@@ -336,6 +367,7 @@ $("tips").innerHTML=TIPS.map(([a,b])=>`<div class="tp"><b>${esc(a)}</b><p>${esc(
 {const hero=document.querySelector(".hero"),sb=$("sticky");const io=new IntersectionObserver(es=>{for(const e of es){const on=!e.isIntersecting;sb.classList.toggle("on",on);sb.setAttribute("aria-hidden",!on);for(const b of sb.querySelectorAll("button"))b.tabIndex=on?0:-1}});io.observe(hero)}
 $("stSearch").addEventListener("click",()=>{scrollTo({top:0,behavior:"smooth"});setTimeout(()=>$("q").focus(),350)});
 $("stFav").addEventListener("click",()=>$("favBtn").click());
+if("serviceWorker" in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{});
 fromHash();$("q").value=st.q;$("ville").value=st.v;
 $("grid").innerHTML='<div class="sk" aria-hidden="true"></div>'.repeat(6)+'<span class="note" role="status">Chargement des adresses…</span>';
 fetch("enseignes.csv",{cache:"no-cache"}).then(x=>{if(!x.ok)throw 0;return x.text()}).then(t=>{D=fromCSV(t)}).catch(()=>{$("grid").innerHTML='<p class="note">Impossible de charger la liste des adresses. Recharge la page.</p>'}).then(()=>{if(D.length){draw();if(st.q||st.cat!=="Tout")$("count").scrollIntoView({block:"start"})}});

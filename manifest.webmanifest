@@ -1,0 +1,16 @@
+{
+  "name": "Acheter malin à Paris",
+  "short_name": "Acheter malin",
+  "description": "69 bonnes adresses pour acheter moins cher à Paris, en ligne ou en magasin.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff4f1",
+  "theme_color": "#d93b20",
+  "lang": "fr",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

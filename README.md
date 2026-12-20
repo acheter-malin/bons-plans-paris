@@ -26,5 +26,6 @@ Mets entre guillemets toute valeur qui contient une virgule, par exemple `"Femme
 | produits | Mots-clés des produits vendus, séparés par des espaces | pull jean manteau |
 | description | Ce qui distingue l'enseigne | Prix très bas pour tous les âges. |
 | astuce | Conseil pratique | Prends la carte fidélité gratuite. |
+| lien_recherche | Adresse de la page de résultats de l'enseigne, avec {q} à la place du mot cherché. Laisser vide si inconnue : le site passe alors par Google | https://www.vinted.fr/catalog?search_text={q} |
 
 Catégories possibles : Vêtements, Chaussures, Bébé, Jouets & cadeaux, Maison, Courses & hygiène, Seconde main, Outlets & ventes privées, Applis & astuces.
